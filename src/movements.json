@@ -1,0 +1,167 @@
+[
+    {
+        "id": 1,
+        "description": "משכורת",
+        "amount": 2500,
+        "category": "משכורת",
+        "date": "2026-03-01",
+        "comments": "הועבר מהבוס",
+        "currency": "ש\"ח",
+        "person": "דני",
+        "payment": "העברה"
+    },
+    {
+        "id": 2,
+        "description": "מכולת",
+        "amount": -150,
+        "category": "מכולת",
+        "date": "2026-03-03",
+        "comments": "",
+        "currency": "ש\"ח",
+        "person": "דני",
+        "payment": "אשראי"
+    },
+    {
+        "id": 3,
+        "description": "חשמל",
+        "amount": -60,
+        "category": "חשבונות",
+        "date": "2026-03-05",
+        "comments": "חודש פברואר",
+        "currency": "ש\"ח",
+        "person": "דני",
+        "payment": "הוראת קבע"
+    },
+    {
+        "id": 4,
+        "description": "סרט",
+        "amount": -40,
+        "category": "בילויים",
+        "date": "2026-03-07",
+        "comments": "סינמה סיטי",
+        "currency": "ש\"ח",
+        "person": "דני",
+        "payment": "מזומן"
+    },
+    {
+        "id": 5,
+        "description": "פרילנס",
+        "amount": 500,
+        "category": "משכורת",
+        "date": "2026-03-08",
+        "comments": "פרויקט צד",
+        "currency": "ש\"ח",
+        "person": "דני",
+        "payment": "העברה"
+    },
+    {
+        "id": 6,
+        "description": "קפה",
+        "amount": -20,
+        "category": "אוכל",
+        "date": "2026-03-09",
+        "comments": "ארומה",
+        "currency": "ש\"ח",
+        "person": "דני",
+        "payment": "אשראי"
+    },
+    {
+        "id": 7,
+        "description": "ספר",
+        "amount": -80,
+        "category": "ספרים",
+        "date": "2026-03-10",
+        "comments": "מתנה",
+        "currency": "ש\"ח",
+        "person": "דני",
+        "payment": "מזומן"
+    },
+    {
+        "id": 8,
+        "description": "ביטוח רכב",
+        "amount": -1200,
+        "category": "ביטוחים",
+        "date": "2026-03-11",
+        "comments": "",
+        "currency": "ש\"ח",
+        "person": "דני",
+        "payment": "העברה"
+    },
+    {
+        "id": 9,
+        "description": "החזר מס",
+        "amount": 300,
+        "category": "החזר",
+        "date": "2026-03-12",
+        "comments": "",
+        "currency": "ש\"ח",
+        "person": "דני",
+        "payment": "העברה"
+    },
+    {
+        "id": 10,
+        "description": "שיעור פרטי",
+        "amount": 200,
+        "category": "הוראה",
+        "date": "2026-03-13",
+        "comments": "סטודנט",
+        "currency": "ש\"ח",
+        "person": "דני",
+        "payment": "מזומן"
+    },
+    {
+        "id": 11,
+        "description": "מסעדה",
+        "amount": -220,
+        "category": "אוכל",
+        "date": "2026-03-14",
+        "comments": "חגיגה",
+        "currency": "ש\"ח",
+        "person": "דני",
+        "payment": "אשראי"
+    },
+    {
+        "id": 12,
+        "description": "נסיעה",
+        "amount": -30,
+        "category": "תחבורה",
+        "date": "2026-03-15",
+        "comments": "אוטובוס",
+        "currency": "ש\"ח",
+        "person": "דני",
+        "payment": "מזומן"
+    },
+    {
+        "id": 13,
+        "description": "פלאפל",
+        "amount": -18,
+        "category": "אוכל",
+        "date": "2026-03-16",
+        "comments": "",
+        "currency": "ש\"ח",
+        "person": "דני",
+        "payment": "מזומן"
+    },
+    {
+        "id": 14,
+        "description": "קולנוע",
+        "amount": -50,
+        "category": "בילויים",
+        "date": "2026-03-17",
+        "comments": "",
+        "currency": "ש\"ח",
+        "person": "דני",
+        "payment": "אשראי"
+    },
+    {
+        "id": 15,
+        "description": "החזר חבר",
+        "amount": 100,
+        "category": "החזר",
+        "date": "2026-03-18",
+        "comments": "יוסי",
+        "currency": "ש\"ח",
+        "person": "דני",
+        "payment": "העברה"
+    }
+]
