@@ -1,7 +1,7 @@
 import {
-  Typography,
-  Paper,
-  Grid,
+    Typography,
+    Paper,
+    Grid,
 } from '@mui/material';
 
 const title = 'סיכום חודשי';
@@ -9,13 +9,22 @@ const titleIncome = 'הכנסות';
 const titleOutcome = 'הוצאות';
 const titleNet = 'נטו';
 
+const incomeBg = '#e3fcec';
+const outcomeBg = '#ffeaea';
+const netBg = '#e3f9ff';
+const cardStyle = { p: 2, borderRadius: 3, textAlign: 'center', direction: 'rtl' };
+
 function MonthlyCard({ title, amount, bgcolor }) {
     // Format: always show minus sign before the number for negatives
     const formatted = amount < 0 ? `${Math.abs(amount).toFixed(2)}-` : `${amount.toFixed(2)}`;
+    const cardStyleWithBg = { ...cardStyle, bgcolor: bgcolor };
+    const color = amount >= 0 ? 'success.main' : 'error.main';
     return (
-        <Paper sx={{ p: 2, bgcolor: bgcolor, textAlign: 'center', direction: 'rtl' }  }>
+        <Paper sx={cardStyleWithBg  }>
             <Typography variant="subtitle1">{title}</Typography>
-            <Typography variant="h6" color={amount >= 0 ? 'success.main' : 'error.main'}>{formatted} ₪</Typography>
+            <Typography variant="h6" color={color}>
+                {formatted} ₪
+            </Typography>
         </Paper>
     );
 }
@@ -27,9 +36,9 @@ function MonthlySummary({ income, outcome, net }) {
                 {title}
             </Typography>
             <Grid container spacing={2} justifyContent="center" alignItems="center">
-                <MonthlyCard title={titleIncome} amount={income} bgcolor="#e3fcec" />   
-                <MonthlyCard title={titleOutcome} amount={outcome} bgcolor="#ffeaea" />
-                <MonthlyCard title={titleNet} amount={net} bgcolor="#e3eaff" />
+                <MonthlyCard title={titleNet} amount={net} bgcolor={netBg} />
+                <MonthlyCard title={titleOutcome} amount={outcome} bgcolor={outcomeBg} />
+                <MonthlyCard title={titleIncome} amount={income} bgcolor={incomeBg} />
             </Grid>
         </Paper>
     );

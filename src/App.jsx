@@ -1,20 +1,8 @@
 //#region Imports
 import { useState } from 'react';
 import {
-  Typography,
   Box,
   Container,
-  Paper,
-  Button,
-  InputBase,
-  TablePagination,
-  Table,
-  TableBody,
-  TableCell,
-  TableContainer,
-  TableHead,
-  TableRow,
-  TableSortLabel
 } from '@mui/material';
 
 //#region Icons
@@ -27,9 +15,9 @@ import SummarizeIcon from '@mui/icons-material/Summarize';
 //#endregion
 
 import {TopNavBar, BurgerDrawer} from './TopNavBar';
-import MonthlySummary from './MonthlySummary';
-import CategorySummaries from './CategorySummeries';
-import MovementsTable from './MovementsTable';
+import Home from './Home';
+import AllMovements from './AllMovements';
+import AddMovement from './AddMovement';
 
 import { useEffect } from 'react';
 
@@ -39,15 +27,6 @@ import { useEffect } from 'react';
 
 const layoutBackground = '#e0f9ff';
 const pageMargin = 4;
-
-const navItems = [
-  { label: 'בית', icon: <HomeIcon /> },
-  { label: 'הוספת תנועה', icon: <AddCircleIcon /> },
-  { label: 'תנועות', icon: <TableChartIcon /> },
-  { label: 'קטגוריות', icon: <CategoryIcon /> },
-  { label: 'שנתי', icon: <CalendarMonthIcon /> },
-  { label: 'סיכום', icon: <SummarizeIcon /> },
-];
 
 //#endregion
 
@@ -87,6 +66,7 @@ function GetCategoriesSummaries(movements) {
 }
 
 function App() {
+  const [currentView, setCurrentView] = useState('home');
   const [movements, setMovements] = useState([]);
   const [drawerOpen, setDrawerOpen] = useState(false);
 
@@ -103,15 +83,49 @@ function App() {
   const net = income + outcome;
 
   const categorySummaries = GetCategoriesSummaries(thisMonthMovements);
+  
+  const navItems = [
+    { label: 'בית', icon: <HomeIcon />, view: 'home' },
+    { label: 'הוספת תנועה', icon: <AddCircleIcon />, view: 'addMovement' },
+    { label: 'תנועות', icon: <TableChartIcon />, view: 'movements' },
+    { label: 'קטגוריות', icon: <CategoryIcon />, view: 'categories' },
+    { label: 'שנתי', icon: <CalendarMonthIcon />, view: 'yearly' },
+    { label: 'סיכום', icon: <SummarizeIcon />, view: 'summary' },
+  ];
+
+  const renderContent = () => {
+    switch (currentView) {
+      case 'home':
+        return (
+          <Home 
+            income={income} 
+            outcome={outcome} 
+            net={net} 
+            categorySummaries={categorySummaries} 
+            thisMonthMovements={thisMonthMovements} 
+          />
+        );
+      case 'addMovement':
+        return <AddMovement onAdd={(newM) => setMovements([...movements, newM])} />;
+      case 'movements':
+        return <AllMovements movements={movements}/>;
+      case 'categories':
+        return <Typography variant="h4">פירוט קטגוריות</Typography>;
+      case 'yearly':
+        return <Typography variant="h4">דו"ח שנתי</Typography>;
+      case 'summary':
+        return <Typography variant="h4">סיכום נתונים</Typography>;
+      default:
+        return <Home income={income} outcome={outcome} net={net} categorySummaries={categorySummaries} thisMonthMovements={thisMonthMovements} />;
+    }
+  };
 
   return (
     <Box sx={{minHeight: '100vh', bgcolor: layoutBackground }}>
-      <TopNavBar navItems={navItems} handleDrawerOpen={() => setDrawerOpen(true)} />
-      <BurgerDrawer navItems={navItems} drawerOpen={drawerOpen} handleDrawerClose={() => setDrawerOpen(false)} />
+      <TopNavBar navItems={navItems} handleDrawerOpen={() => setDrawerOpen(true)} onNavigate={(view) => setCurrentView(view)} />
+      <BurgerDrawer navItems={navItems} drawerOpen={drawerOpen} handleDrawerClose={() => setDrawerOpen(false)} onNavigate={(view) => setCurrentView(view)}/>
       <Container maxWidth="xl" sx={{ my: pageMargin}}>
-        <MonthlySummary income={income} outcome={outcome} net={net} />
-        <CategorySummaries categorySummaries={categorySummaries} />
-        <MovementsTable thisMonthMovements={thisMonthMovements} />
+        {renderContent()}
       </Container>
     </Box>
   );

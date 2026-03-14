@@ -19,15 +19,47 @@ import DeleteIcon from '@mui/icons-material/Delete';
 
 const initialOrderBy = 'date';
 const initialOrder = 'asc';
-const title = 'תנועות החודש';
+const DefaultTitle = 'תנועות החודש';
+const filterText = 'סנן...';
+const editText = 'עריכה';
+const deleteText = 'מחיקה';
+const nextText = 'הבא';
+const previousText = 'הקודם';
+const firstText = 'ראשון';
+const lastText = 'אחרון';
 
 const cardStyle = { p: 3, borderRadius: 3 };
 const headerStyle = { fontWeight: 700, verticalAlign: 'top', textAlign: 'center' };
+const filterInputStyle = { width: '100%', fontSize: 14, mt: 1, bgcolor: '#f5f6fa', borderRadius: 1, px: 1 };
+const paginationSx = {
+    mt: 2,
+    width: '100%',
+    direction: 'rtl',
+    '& .MuiTablePagination-toolbar': {
+        display: 'flex',
+        justifyContent: 'center',
+        px: 2
+    },
+    '& .MuiTablePagination-spacer': {
+        display: 'none', // this is required in order to properly align the other elements when using justifyContent: 'right'
+    },
+    '& .MuiTablePagination-displayedRows, & .MuiTablePagination-actions': {
+        marginRight: '100px', // add some space between the page info and the pagination buttons to prevent them from being too close together
+    },
+    '& .MuiTablePagination-actions': {
+        transform: 'scaleX(-1)', 
+        display: 'flex',
+        flexDirection: 'row-reverse', // שומר על סדר הכפתורים הלוגי
+    },
+};
+const rowsPerPageOptions = [5, 10, 20, 25, 50];
+const rowsPerPageDefault = 10;
+const rowsPerPageLabel = 'שורות לעמוד: ';
 
 const COLUMN_CONFIG = {
     comments: { label: 'הערות' },
-    person: { label: 'אדם' },
-    payment: { label: 'אמצעי תשלום' },
+    person: { label: 'מי?' },
+    payment: { label: 'אמצעי' },
     currency: { label: 'מטבע' },
     amount: { label: 'סכום', isNumeric: true },
     category: { label: 'קטגוריה' },
@@ -67,16 +99,7 @@ function SortMovements(movements, orderBy, order) {
 }
 
 function TableHeaderCell({ column, orderBy, order, onSort, filterValue, onFilterChange }) {
-    const columnLabels = {
-        date: 'תאריך',
-        description: 'תיאור',
-        category: 'קטגוריה',
-        amount: 'סכום',
-        comments: 'הערות',
-        currency: 'מטבע',
-        person: 'אדם',
-        payment: 'אמצעי תשלום'
-    };
+    let label = COLUMN_CONFIG[column].label;
 
     return (
         <TableCell align="center" sx={headerStyle}>
@@ -85,24 +108,113 @@ function TableHeaderCell({ column, orderBy, order, onSort, filterValue, onFilter
                 direction={orderBy === column ? order : 'asc'}
                 onClick={() => onSort(column)}
             >
-                {columnLabels[column]}
+                {label}
             </TableSortLabel>
             <InputBase
-                placeholder="סנן..."
+                placeholder={filterText}
                 value={filterValue}
                 onChange={e => onFilterChange(column, e.target.value)}
-                sx={{ width: '100%', fontSize: 14, mt: 1, bgcolor: '#f5f6fa', borderRadius: 1, px: 1 }}
+                sx={filterInputStyle}
             />
         </TableCell>
     );
 }
 
-function MovementsTable({ thisMonthMovements }) {
+function EditButton(id) {
+    // IMPORTANT - MUST BE IMPLEMENTED!
+    const handleEdit = (id) => {
+        alert('עריכת שורה: ' + id);
+    };
+
+    return (
+        <TableCell align="center">
+            <Button size="small" onClick={() => handleEdit(id)}>
+                <EditIcon />
+            </Button>
+        </TableCell>
+    );
+}
+
+function DeleteButton(id) {
+
+    return (
+        <TableCell align="center">
+            <Button size="small" onClick={() => handleDelete(id)} color="error">
+                <DeleteIcon />
+            </Button>
+        </TableCell>
+    );
+}
+
+function MovementCell({ movement, column }) {
+    const isAmount = column === 'amount';
+    const color = isAmount ? (movement.amount > 0 ? 'success.main' : 'error.main') : 'text.primary';
+    const value = movement[column] ?? '';
+
+    return (
+        <TableCell align="center" sx={{ color: color, fontWeight: isAmount ? 700 : 400 }}>
+            {isAmount && movement.amount > 0 ? `+${value}` : value}
+        </TableCell>
+    );
+}
+
+function MovementsTablePagination({ count, page, rowsPerPage, onPageChange, onRowsPerPageChange }) {
+    return (
+        <TablePagination
+            slotProps={{
+                actions: {
+                    nextButton: { title: nextText },
+                    previousButton: { title: previousText },
+                    firstButton: { title: firstText },
+                    lastButton: { title: lastText },
+                }
+            }}
+            sx={paginationSx}
+            component="div"
+            count={count}
+            page={page}
+            onPageChange={onPageChange}
+            rowsPerPage={rowsPerPage}
+            rowsPerPageOptions={rowsPerPageOptions}
+            onRowsPerPageChange={onRowsPerPageChange}
+            labelRowsPerPage={rowsPerPageLabel}
+            labelDisplayedRows={({ from, to, count }) =>
+                `${from}-${to} מתוך ${count !== -1 ? count : `יותר מ-${to}`}`
+            }
+            showFirstButton={true}
+            showLastButton={true}
+        />
+    );
+}
+
+function MovementsTableHeader({ handleSort, orderBy, order, filters, handleFilterChange }) {
+    return (
+        <TableHead>
+            <TableRow sx={{ direction: 'rtl' }}>
+                <TableCell align="center" sx={headerStyle}>{editText}</TableCell>
+                <TableCell align="center" sx={headerStyle}>{deleteText}</TableCell>
+                {COLUMNS.map((col) => (
+                    <TableHeaderCell
+                        key={col}
+                        column={col}
+                        orderBy={orderBy}
+                        order={order}
+                        onSort={handleSort}
+                        filterValue={filters[col]}
+                        onFilterChange={handleFilterChange}
+                    />
+                ))}
+            </TableRow>
+        </TableHead>
+    );
+}
+
+function MovementsTable({ title = DefaultTitle, selectedMovements }) {
     const [orderBy, setOrderBy] = useState(initialOrderBy);
     const [order, setOrder] = useState(initialOrder);
     const [filters, setFilters] = useState({ date: '', description: '', category: '', amount: '', comments: '', currency: '', person: '', payment: '' });
     const [page, setPage] = useState(0);
-    const [rowsPerPage, setRowsPerPage] = useState(5);
+    const [rowsPerPage, setRowsPerPage] = useState(rowsPerPageDefault);
 
     const handleSort = (column) => {
         if (orderBy === column) {
@@ -117,16 +229,6 @@ function MovementsTable({ thisMonthMovements }) {
         setFilters({ ...filters, [column]: value });
     };
 
-    // IMPORTANT - MUST BE IMPLEMENTED!
-    const handleEdit = (id) => {
-        alert('עריכת שורה: ' + id);
-    };
-
-    // IMPORTANT - MUST BE IMPLEMENTED!
-    const handleDelete = (id) => {
-        alert('מחיקת שורה: ' + id);
-    };
-
     const handleChangePage = (event, newPage) => {
         setPage(newPage);
     };
@@ -136,7 +238,7 @@ function MovementsTable({ thisMonthMovements }) {
         setPage(0);
     };
 
-    let filtered = FilterMovements(thisMonthMovements, filters);
+    let filtered = FilterMovements(selectedMovements, filters);
     let filteredAndSorted = SortMovements(filtered, orderBy, order);
 
     // Pagination
@@ -149,58 +251,26 @@ function MovementsTable({ thisMonthMovements }) {
             </Typography>
             <TableContainer>
                 <Table>
-                    <TableHead>
-                        <TableRow sx={{ direction: 'rtl' }}>
-                            <TableCell align="center" sx={headerStyle}>עריכה</TableCell>
-                            <TableCell align="center" sx={headerStyle}>מחיקה</TableCell>
-                            {COLUMNS.map((col) => (
-                                <TableHeaderCell
-                                    key={col}
-                                    column={col}
-                                    orderBy={orderBy}
-                                    order={order}
-                                    onSort={handleSort}
-                                    filterValue={filters[col]}
-                                    onFilterChange={handleFilterChange}
-                                />
-                            ))}
-                        </TableRow>
-                    </TableHead>
+                    <MovementsTableHeader handleSort={handleSort} orderBy={orderBy} order={order} filters={filters} handleFilterChange={handleFilterChange} />
                     <TableBody>
                         {paginated.map((m, idx) => (
                             <TableRow key={m.id} sx={{ bgcolor: idx % 2 === 0 ? '#f5f6fa' : '#e0f9ff' }}>
-                                <TableCell align="center">
-                                    <Button size="small" onClick={() => alert(m.id)}><EditIcon /></Button>
-                                </TableCell>
-                                <TableCell align="center">
-                                    <Button size="small" color="error" onClick={() => alert(m.id)}><DeleteIcon /></Button>
-                                </TableCell>
+                                <EditButton id={m.id} />
+                                <DeleteButton id={m.id} />
                                 {COLUMNS.map(col => (
-                                    <TableCell key={col} align="center" sx={col === 'amount' ? { 
-                                        color: m.amount > 0 ? 'success.main' : 'error.main', 
-                                        fontWeight: 600 
-                                    } : {}}>
-                                        {col === 'amount' ? `${m.amount > 0 ? '+' : ''}${m.amount}` : m[col]}
-                                    </TableCell>
+                                    <MovementCell key={`${m.id}-${col}`} movement={m} column={col} />
                                 ))}
                             </TableRow>
                         ))}
                     </TableBody>
                 </Table>
             </TableContainer>
-            <TablePagination
-                sx={{ mt: 2, direction: 'rtl', 
-                    justifySelf: 'right',
-                }}
-                component="div"
+            <MovementsTablePagination
                 count={filtered.length}
                 page={page}
-                onPageChange={handleChangePage}
                 rowsPerPage={rowsPerPage}
+                onPageChange={handleChangePage}
                 onRowsPerPageChange={handleChangeRowsPerPage}
-                labelRowsPerPage="שורות לעמוד: "
-                labelDisplayedRows={({ from, to, count }) => 
-        `${from}-${to} מתוך ${count !== -1 ? count : `יותר מ-${to}`}`}
             />
         </Paper>
     );
