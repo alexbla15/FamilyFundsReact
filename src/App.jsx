@@ -18,6 +18,7 @@ import {TopNavBar, BurgerDrawer} from './TopNavBar';
 import Home from './Home';
 import AllMovements from './AllMovements';
 import AddMovement from './AddMovement';
+import YearlySummary from './YearlySummary'
 
 import { useEffect } from 'react';
 
@@ -112,7 +113,7 @@ function App() {
       case 'categories':
         return <Typography variant="h4">פירוט קטגוריות</Typography>;
       case 'yearly':
-        return <Typography variant="h4">דו"ח שנתי</Typography>;
+        return <YearlySummary movements={movements}/>;
       case 'summary':
         return <Typography variant="h4">סיכום נתונים</Typography>;
       default:

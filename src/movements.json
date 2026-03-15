@@ -7,7 +7,7 @@
         "date": "2026-03-01",
         "comments": "הועבר מהבוס",
         "currency": "ש\"ח",
-        "person": "דני",
+        "person": "אבא",
         "payment": "העברה"
     },
     {
@@ -18,7 +18,7 @@
         "date": "2026-03-03",
         "comments": "",
         "currency": "ש\"ח",
-        "person": "דני",
+        "person": "אמא",
         "payment": "אשראי"
     },
     {
@@ -29,7 +29,7 @@
         "date": "2026-03-05",
         "comments": "חודש פברואר",
         "currency": "ש\"ח",
-        "person": "דני",
+        "person": "ילד",
         "payment": "הוראת קבע"
     },
     {
@@ -40,7 +40,7 @@
         "date": "2026-03-07",
         "comments": "סינמה סיטי",
         "currency": "ש\"ח",
-        "person": "דני",
+        "person": "אבא",
         "payment": "מזומן"
     },
     {
@@ -51,7 +51,7 @@
         "date": "2026-03-08",
         "comments": "פרויקט צד",
         "currency": "ש\"ח",
-        "person": "דני",
+        "person": "אמא",
         "payment": "העברה"
     },
     {
@@ -62,7 +62,7 @@
         "date": "2026-03-09",
         "comments": "ארומה",
         "currency": "ש\"ח",
-        "person": "דני",
+        "person": "ילד",
         "payment": "אשראי"
     },
     {
@@ -73,7 +73,7 @@
         "date": "2026-03-10",
         "comments": "מתנה",
         "currency": "ש\"ח",
-        "person": "דני",
+        "person": "אבא",
         "payment": "מזומן"
     },
     {
@@ -84,7 +84,7 @@
         "date": "2026-03-11",
         "comments": "",
         "currency": "ש\"ח",
-        "person": "דני",
+        "person": "אמא",
         "payment": "העברה"
     },
     {
@@ -95,7 +95,7 @@
         "date": "2026-03-12",
         "comments": "",
         "currency": "ש\"ח",
-        "person": "דני",
+        "person": "ילד",
         "payment": "העברה"
     },
     {
@@ -106,7 +106,7 @@
         "date": "2026-03-13",
         "comments": "סטודנט",
         "currency": "ש\"ח",
-        "person": "דני",
+        "person": "אבא",
         "payment": "מזומן"
     },
     {
@@ -117,7 +117,7 @@
         "date": "2026-03-14",
         "comments": "חגיגה",
         "currency": "ש\"ח",
-        "person": "דני",
+        "person": "אמא",
         "payment": "אשראי"
     },
     {
@@ -125,10 +125,10 @@
         "description": "נסיעה",
         "amount": -30,
         "category": "תחבורה",
-        "date": "2026-03-15",
+        "date": "2026-01-15",
         "comments": "אוטובוס",
         "currency": "ש\"ח",
-        "person": "דני",
+        "person": "ילד",
         "payment": "מזומן"
     },
     {
@@ -139,7 +139,7 @@
         "date": "2026-03-16",
         "comments": "",
         "currency": "ש\"ח",
-        "person": "דני",
+        "person": "אבא",
         "payment": "מזומן"
     },
     {
@@ -147,10 +147,10 @@
         "description": "קולנוע",
         "amount": -50,
         "category": "בילויים",
-        "date": "2026-03-17",
+        "date": "2026-04-17",
         "comments": "",
         "currency": "ש\"ח",
-        "person": "דני",
+        "person": "אמא",
         "payment": "אשראי"
     },
     {
@@ -158,10 +158,10 @@
         "description": "החזר חבר",
         "amount": 100,
         "category": "החזר",
-        "date": "2026-03-18",
+        "date": "2026-05-18",
         "comments": "יוסי",
         "currency": "ש\"ח",
-        "person": "דני",
+        "person": "ילד",
         "payment": "העברה"
     }
 ]
