@@ -1,8 +1,8 @@
 import { Typography } from '@mui/material';
 
-import MonthlySummary from './MonthlySummary';
-import CategorySummaries from './CategorySummeries';
-import MovementsTable from './MovementsTable';
+import MonthlySummary from '../components/MonthlySummary';
+import CategorySummaries from '../components/CategorySummeries';
+import MovementsTable from '../components/MovementsTable';
 
 const title = 'ברוכים הבאים לאתר ניהול הכספים המשפחתי!';
 

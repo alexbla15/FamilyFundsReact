@@ -15,7 +15,7 @@ import CategoryIcon from '@mui/icons-material/Category';
 import PaymentsIcon from '@mui/icons-material/Payments';
 import CreditCardIcon from '@mui/icons-material/CreditCard';
 import PersonIcon from '@mui/icons-material/Person';
-import BaseFormField from './BaseFormField'
+import BaseFormField from '../components/BaseFormField'
 
 const title = 'הוספת תנועה חדשה';
 

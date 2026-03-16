@@ -1,4 +1,4 @@
-import MovementsTable from './MovementsTable';
+import MovementsTable from '../components/MovementsTable';
 
 const title = 'תנועות כספיות';
 

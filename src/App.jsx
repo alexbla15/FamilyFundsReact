@@ -14,13 +14,13 @@ import CalendarMonthIcon from '@mui/icons-material/CalendarMonth';
 import SummarizeIcon from '@mui/icons-material/Summarize';
 //#endregion
 
-import {TopNavBar, BurgerDrawer} from './TopNavBar';
-import Home from './Home';
-import AllMovements from './AllMovements';
-import AddMovement from './AddMovement';
-import YearlySummary from './YearlySummary'
-import SummaryPage from './SummaryPage'
-import CategorySummaryPage from './CategorySummaryPage'
+import {TopNavBar, BurgerDrawer} from './components/TopNavBar';
+import Home from './pages/Home'
+import AllMovements from './pages/AllMovements';
+import AddMovement from './pages/AddMovement';
+import YearlySummary from './pages/YearlySummary'
+import SummaryPage from './pages/SummaryPage'
+import CategorySummaryPage from './pages/CategorySummaryPage'
 
 import { useEffect } from 'react';
 

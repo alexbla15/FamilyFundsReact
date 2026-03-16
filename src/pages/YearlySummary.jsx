@@ -5,7 +5,7 @@ import {
 } from '@mui/material';
 import { blue, orange, purple, grey, amber } from '@mui/material/colors';
 import { BarChart, Bar, CartesianGrid, ResponsiveContainer, Cell } from 'recharts';
-import { MoneyToolTip, MoneyXAxis, MoneyYAxis, CustomLegend, useColorPalette } from './GraphComponents';
+import { MoneyToolTip, MoneyXAxis, MoneyYAxis, CustomLegend, useColorPalette } from '../components/GraphComponents';
 
 import MicrosoftIcon from '@mui/icons-material/GridOn'; // Excel style
 
