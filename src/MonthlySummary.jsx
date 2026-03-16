@@ -16,13 +16,20 @@ const cardStyle = { p: 2, borderRadius: 3, textAlign: 'center', direction: 'rtl'
 
 function MonthlyCard({ title, amount, bgcolor }) {
     // Format: always show minus sign before the number for negatives
-    const formatted = amount < 0 ? `${Math.abs(amount).toFixed(2)}-` : `${amount.toFixed(2)}`;
+    const formatted = new Intl.NumberFormat('en-US', {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2,
+    }).format(amount);
     const cardStyleWithBg = { ...cardStyle, bgcolor: bgcolor };
     const color = amount >= 0 ? 'success.main' : 'error.main';
+    
     return (
-        <Paper sx={cardStyleWithBg  }>
+        <Paper sx={cardStyleWithBg}>
             <Typography variant="subtitle1">{title}</Typography>
-            <Typography variant="h6" color={color}>
+            <Typography variant="h6" color={color} sx={{
+                fontWeight: 800,
+                direction: 'ltr'
+            }}>
                 {formatted} ₪
             </Typography>
         </Paper>

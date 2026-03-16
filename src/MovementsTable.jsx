@@ -17,7 +17,7 @@ import {
 import EditIcon from '@mui/icons-material/Edit';
 import DeleteIcon from '@mui/icons-material/Delete';
 
-const initialOrderBy = 'date';
+const initialOrderBy = 'Date';
 const initialOrder = 'asc';
 const DefaultTitle = 'תנועות החודש';
 const filterText = 'סנן...';
@@ -57,14 +57,14 @@ const rowsPerPageDefault = 10;
 const rowsPerPageLabel = 'שורות לעמוד: ';
 
 const COLUMN_CONFIG = {
-    comments: { label: 'הערות' },
-    person: { label: 'מי?' },
-    payment: { label: 'אמצעי' },
-    currency: { label: 'מטבע' },
-    amount: { label: 'סכום', isNumeric: true },
-    category: { label: 'קטגוריה' },
-    description: { label: 'תיאור' },
-    date: { label: 'תאריך' },
+    Comments: { label: 'הערות' },
+    BillingPerson: { label: 'מי?' },
+    BillingSource: { label: 'אמצעי' },
+    Currency: { label: 'מטבע' },
+    Amount: { label: 'סכום', isNumeric: true },
+    Category: { label: 'קטגוריה' },
+    Description: { label: 'תיאור' },
+    Date: { label: 'תאריך' },
 };
 
 const COLUMNS = Object.keys(COLUMN_CONFIG);
@@ -72,14 +72,14 @@ const COLUMNS = Object.keys(COLUMN_CONFIG);
 // Function to filter movements based on multiple criteria
 function FilterMovements(movements, filters) {
     return movements.filter(m =>
-        m.date.includes(filters.date) &&
-        m.description.includes(filters.description) &&
-        m.category.includes(filters.category) &&
-        String(m.amount).includes(filters.amount) &&
-        (m.comments || '').includes(filters.comments) &&
-        (m.currency || '').includes(filters.currency) &&
-        (m.person || '').includes(filters.person) &&
-        (m.payment || '').includes(filters.payment)
+        m.Date.includes(filters.Date) &&
+        m.Description.includes(filters.Description) &&
+        m.Category.includes(filters.Category) &&
+        String(m.Amount).includes(filters.Amount) &&
+        (m.Comments || '').includes(filters.Comments) &&
+        (m.Currency || '').includes(filters.Currency) &&
+        (m.BillingPerson || '').includes(filters.BillingPerson) &&
+        (m.BillingSource || '').includes(filters.BillingSource)
     );
 }
 
@@ -147,12 +147,15 @@ function DeleteButton(id) {
 }
 
 function MovementCell({ movement, column }) {
-    const isAmount = column === 'amount';
+    const isAmount = column === 'Amount';
+    const isDate = column === 'Date';
     const color = isAmount ? (movement.amount > 0 ? 'success.main' : 'error.main') : 'text.primary';
-    const value = movement[column] ?? '';
+    const value = isDate && movement[column] 
+    ? new Date(movement[column]).toLocaleDateString() 
+    : (movement[column] ?? '');
 
     return (
-        <TableCell align="center" sx={{ color: color, fontWeight: isAmount ? 700 : 400 }}>
+        <TableCell align="center" sx={{ color: color, fontWeight: isAmount ? 700 : 400, direction: isAmount ? 'ltr' : 'rtl' }}>
             {isAmount && movement.amount > 0 ? `+${value}` : value}
         </TableCell>
     );
@@ -212,7 +215,7 @@ function MovementsTableHeader({ handleSort, orderBy, order, filters, handleFilte
 function MovementsTable({ title = DefaultTitle, selectedMovements }) {
     const [orderBy, setOrderBy] = useState(initialOrderBy);
     const [order, setOrder] = useState(initialOrder);
-    const [filters, setFilters] = useState({ date: '', description: '', category: '', amount: '', comments: '', currency: '', person: '', payment: '' });
+    const [filters, setFilters] = useState({ Date: '', Description: '', Category: '', Amount: '', Comments: '', Currency: '', BillingPerson: '', BillingSource: '' });
     const [page, setPage] = useState(0);
     const [rowsPerPage, setRowsPerPage] = useState(rowsPerPageDefault);
 

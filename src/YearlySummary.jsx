@@ -13,9 +13,9 @@ import * as XLSX from 'xlsx';
 
 // COLOR PALLETE FOR EACH FAMILY MEMBER
 const PERSON_CONFIG = {
-    'אבא': { color: 'info.dark', bg: blue[50], plot: 'blue' },
-    'אמא': { color: 'secondary.dark', bg: purple[50], plot: 'purple' },
-    'ילד': { color: 'warning.dark', bg: orange[50], plot: 'orange' }
+    'אלכס': { color: 'info.dark', bg: blue[50], plot: 'blue' },
+    'רוית': { color: 'secondary.dark', bg: purple[50], plot: 'purple' },
+    'כפיר': { color: 'warning.dark', bg: orange[50], plot: 'orange' }
 };
 
 const MONTH_NAMES = ["ינואר", "פברואר", "מרץ", "אפריל", "מאי", "יוני", "יולי", "אוגוסט", "ספטמבר", "אוקטובר", "נובמבר", "דצמבר"];
@@ -73,7 +73,7 @@ const YearlySummary = ({ movements }) => {
 
         return MONTH_NAMES.map((name, index) => {
             const monthMovs = movements.filter(m => {
-                const d = new Date(m.date);
+                const d = new Date(m.Date);
 
                 if (isNaN(d.getTime())) {
                     alert('ERROR!')
@@ -85,8 +85,8 @@ const YearlySummary = ({ movements }) => {
 
             const data = { name };
             PERSONS.forEach(p => {
-                data[`${p}_income`] = monthMovs.filter(m => m.person === p && m.amount > 0).reduce((s, m) => s + m.amount, 0);
-                data[`${p}_outcome`] = monthMovs.filter(m => m.person === p && m.amount < 0).reduce((s, m) => s + Math.abs(m.amount), 0);
+                data[`${p}_income`] = monthMovs.filter(m => m.BillingPerson === p && m.Amount > 0).reduce((s, m) => s + m.Amount, 0);
+                data[`${p}_outcome`] = monthMovs.filter(m => m.BillingPerson === p && m.Amount < 0).reduce((s, m) => s + Math.abs(m.Amount), 0);
                 data[`${p}_net`] = data[`${p}_income`] - data[`${p}_outcome`];
             });
 

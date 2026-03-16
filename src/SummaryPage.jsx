@@ -1,13 +1,13 @@
-import { useState, useMemo, useEffect } from 'react'; // וודא שזה מופיע בראש הקובץ
-import { 
-    Box, Typography, Paper, Table, TableBody, TableCell, TableContainer, 
-    TableHead, TableRow, TextField, Button, Alert, Snackbar 
+import { useState, useMemo, useEffect } from 'react';
+import {
+    Box, Typography, Paper, Table, TableBody, TableCell, TableContainer,
+    TableHead, TableRow, TextField, Button, Alert, Snackbar
 } from '@mui/material';
 import SaveIcon from '@mui/icons-material/Save';
 
 const title = 'סיכום יתרות';
 const subTitle = 'עודכן לאחרונה ב-' + new Date().toLocaleDateString();
-const tableHeaderStyle = { color: 'white', fontWeight: 700 , textAlign: 'center'};
+const tableHeaderStyle = { color: 'white', fontWeight: 700, textAlign: 'center' };
 
 const headers = ['מקור', 'סכום מחושב', 'סכום בפועל', 'הפרש'];
 
@@ -16,8 +16,8 @@ const SummaryPage = ({ movements }) => {
     const calculatedGroups = useMemo(() => {
         const groups = {};
         movements.forEach(m => {
-            const key = `${m.person} - ${m.payment}`;
-            groups[key] = (groups[key] || 0) + Number(m.amount);
+            const key = `${m.BillingPerson} - ${m.BillingSource}`;
+            groups[key] = (groups[key] || 0) + Number(m.Amount);
         });
         return Object.entries(groups).map(([source, calc]) => ({
             source,
@@ -60,6 +60,27 @@ const SummaryPage = ({ movements }) => {
                         </TableRow>
                     </TableHead>
                     <TableBody>
+                        {(() => {
+                            const totalCalc = rows.reduce((sum, r) => sum + r.calculated, 0);
+                            const totalActual = rows.reduce((sum, r) => sum + (Number(r.actual) || 0), 0);
+                            const totalDiff = totalActual - totalCalc;
+
+                            return (
+                                <TableRow sx={{ bgcolor: 'grey.100' }}>
+                                    <TableCell align="center" sx={{ fontWeight: 900 }}>סה"כ כללי</TableCell>
+                                    <TableCell align="center" sx={{ fontWeight: 900, direction: 'ltr' }}>₪ {totalCalc.toLocaleString()}</TableCell>
+                                    <TableCell align="center" sx={{ fontWeight: 900, direction: 'ltr' }}>₪ {totalActual.toLocaleString()}</TableCell>
+                                    <TableCell align="center" sx={{
+                                        direction: 'ltr',
+                                        fontWeight: 900,
+                                        color: totalDiff === 0 ? 'text.secondary' : (totalDiff > 0 ? 'success.main' : 'error.main')
+                                    }}>
+                                        ₪ {totalDiff > 0 ? '+' : ''}{totalDiff.toLocaleString()}
+                                    </TableCell>
+                                </TableRow>
+                            );
+                        })()}
+
                         {rows.map((row, index) => {
                             const diff = row.actual !== '' ? Number(row.actual) - row.calculated : 0;
                             const diffTemplate = '₪ ' + (row.actual !== '' ? `${diff > 0 ? '+' : ''}${diff.toLocaleString()}` : '-');
@@ -75,12 +96,12 @@ const SummaryPage = ({ movements }) => {
                                             sx={{ width: '120px', '& input': { textAlign: 'center' } }}
                                         />
                                     </TableCell>
-                                    <TableCell align="center" sx={{ 
-                                        direction: 'ltr', 
-                                        fontWeight: 900, 
-                                        color: diff === 0 ? 'text.secondary' : (diff > 0 ? 'success.main' : 'error.main') 
+                                    <TableCell align="center" sx={{
+                                        direction: 'ltr',
+                                        fontWeight: 900,
+                                        color: diff === 0 ? 'text.secondary' : (diff > 0 ? 'success.main' : 'error.main')
                                     }}>
-                                        {diffTemplate} 
+                                        {diffTemplate}
                                     </TableCell>
                                 </TableRow>
                             );
@@ -88,10 +109,12 @@ const SummaryPage = ({ movements }) => {
                     </TableBody>
                 </Table>
             </TableContainer>
-            <Button variant="contained" startIcon={<SaveIcon />} onClick={handleSave} sx={{ mt: 3, '& .MuiButton-startIcon': {
-        px: 1,
-        margin: 0
-    }}}>
+            <Button variant="contained" startIcon={<SaveIcon />} onClick={handleSave} sx={{
+                mt: 3, '& .MuiButton-startIcon': {
+                    px: 1,
+                    margin: 0
+                }
+            }}>
                 שמור יתרות
             </Button>
             <Snackbar open={snackbar.open} autoHideDuration={3000} onClose={() => setSnackbar({ ...snackbar, open: false })}>

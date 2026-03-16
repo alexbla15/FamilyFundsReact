@@ -35,27 +35,28 @@ const pageMargin = 4;
 
 // Function to get movements for the current month
 function GetMonthlyMovements(movements) {
+  console.log(movements)
   const now = new Date();
   const month = now.getMonth() + 1;
   const year = now.getFullYear();
   return movements.filter(m => {
-    const d = new Date(m.date);
+    const d = new Date(m.Date);
     return d.getMonth() + 1 === month && d.getFullYear() === year;
   });
 }
 
 function GetMonthlyIncome(movements) {
-  return movements.filter(m => m.amount > 0).reduce((acc, m) => acc + m.amount, 0);
+  return movements.filter(m => m.Amount > 0).reduce((acc, m) => acc + m.Amount, 0);
 }
 
 function GetMonthlyOutcome(movements) {
-  return movements.filter(m => m.amount < 0).reduce((acc, m) => acc + m.amount, 0);
+  return movements.filter(m => m.Amount < 0).reduce((acc, m) => acc + m.Amount, 0);
 }
 
 function GetCategoriesSummaries(movements) {
-  const categories = Array.from(new Set(movements.map(m => m.category)));
+  const categories = Array.from(new Set(movements.map(m => m.Category)));
   return categories.map(cat => {
-    const catMovs = movements.filter(m => m.category === cat);
+    const catMovs = movements.filter(m => m.Category === cat);
     const catIncome = GetMonthlyIncome(catMovs);
     const catOutcome = GetMonthlyOutcome(catMovs);
     return {
@@ -74,10 +75,12 @@ function App() {
   const [drawerOpen, setDrawerOpen] = useState(false);
 
   useEffect(() => {
-    fetch('/src/movements.json')
-      .then(res => res.json())
-      .then(data => setMovements(data));
-  }, []);
+  fetch('http://localhost:5000/movements')
+    .then(res => res.json())
+    .then(data => {
+      setMovements(data);
+    });
+}, []);
 
   const thisMonthMovements = GetMonthlyMovements(movements);
 
@@ -109,7 +112,7 @@ function App() {
           />
         );
       case 'addMovement':
-        return <AddMovement onAdd={(newM) => setMovements([...movements, newM])} />;
+        return <AddMovement movements={movements} onAdd={(newM) => setMovements([...movements, newM])} />;
       case 'movements':
         return <AllMovements movements={movements}/>;
       case 'categories':

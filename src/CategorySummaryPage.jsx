@@ -13,22 +13,29 @@ import { MoneyToolTip, MoneyXAxis, MoneyYAxis, CustomLegend } from './GraphCompo
 const title = 'ניתוח קטגוריות';
 
 const getCategoryYearlyTrend = (movements, category) => {
-    const years = Array.from(new Set(movements.map(m => new Date(m.date).getFullYear()))).sort();
-    return years.map(year => {
+    if (!category)
+        return [];
+
+    const years = Array.from(new Set(movements.map(m => new Date(m.Date).getFullYear()))).sort();
+    let values = years.map(year => {
         const yearMovs = movements.filter(m =>
-            m.category === category && new Date(m.date).getFullYear() === year
+            m.Category === category && new Date(m.Date).getFullYear() === year
         );
-        const income = yearMovs.filter(m => m.amount > 0).reduce((s, m) => s + m.amount, 0);
-        const outcome = yearMovs.filter(m => m.amount < 0).reduce((s, m) => s + Math.abs(m.amount), 0);
+        const income = yearMovs.filter(m => m.Amount > 0).reduce((s, m) => s + m.Amount, 0);
+        const outcome = yearMovs.filter(m => m.Amount < 0).reduce((s, m) => s + Math.abs(m.Amount), 0);
         return { year, הכנסה: income, הוצאה: outcome, נטו: income - outcome };
     });
+
+    values = values.filter(row => row.הכנסה !== 0 || row.הוצאה !== 0 || row.נטו !== 0);
+
+    return values;
 };
 
 
 const CategorySummaryPage = ({ movements }) => {
     // 1. list of categories and years available for filtering
-    const categories = useMemo(() => Array.from(new Set(movements.map(m => m.category))), [movements]);
-    const years = useMemo(() => Array.from(new Set(movements.map(m => new Date(m.date).getFullYear()))).sort().reverse(), [movements]);
+    const categories = useMemo(() => Array.from(new Set(movements.map(m => m.Category))), [movements]);
+    const years = useMemo(() => Array.from(new Set(movements.map(m => new Date(m.Date).getFullYear()))).sort().reverse(), [movements]);
 
     // 2. save the state of the filtering
     const [selectedCategory, setSelectedCategory] = useState('');
@@ -37,8 +44,8 @@ const CategorySummaryPage = ({ movements }) => {
     // 3. Process data to a table (grouped by description, category)
     const tableData = useMemo(() => {
         const filtered = movements.filter(m =>
-            m.category === selectedCategory &&
-            new Date(m.date).getFullYear() === selectedYear
+            m.Category === selectedCategory &&
+            new Date(m.Date).getFullYear() === selectedYear
         );
 
         const groups = {};

@@ -1,84 +1,105 @@
-import InputAdornment from '@mui/material/InputAdornment';
-
-import {
-    TextField,
-    MenuItem
-} from '@mui/material';
+import { Autocomplete, TextField, InputAdornment, MenuItem } from '@mui/material';
+import { useTheme } from '@mui/material/styles';
 
 const fieldHeight = '56px';
+
+function BaseSlotProps({icon, params = {}}){
+    return ({
+        input: {
+            ...(params.InputProps || {}),
+            startAdornment: icon && (
+                <InputAdornment position="start" sx={{ color: 'info.main' }}>
+                    {icon}
+                </InputAdornment>
+            ),
+        },
+    });
+}
+
+function BaseFormField({ label, name, value, icon, options, rows = 1, handleChange, type = "text" }) {
+    const isSearchable = Boolean(options && options.length > 0);
+
+    const theme = useTheme();
 
 const formFieldSx = {
     direction: 'rtl',
     '& .MuiInputBase-root': {
         minHeight: fieldHeight,
-        minWidth: '100px',
+        minWidth: '50vh',
     },
     '& label': {
         left: 'auto',
         transformOrigin: 'right',
         transform: "translate(-5px, 16px) scale(1)"
-    }, '& legend': {
-        textAlign: 'right',
     },
+    '& legend': { textAlign: 'right' },
     '& .MuiInputLabel-shrink': {
         transform: "translate(5px, -12px) scale(0.75)",
         right: 20,
-    }, '& .MuiInputBase-input': {
+    },
+    '& .MuiInputBase-input': {
         textAlign: "center",
         unicodeBidi: 'plaintext'
     },
-    '& .MuiSelect-select': {
-        display: 'flex',
-        pl: 5
-    },
-    '& .MuiSelect-icon': {
+    '& .MuiAutocomplete-endAdornment': {
         right: 'auto',
-        left: 5,
+        left: '8px', // מרחק מהקצה השמאלי
+        display: 'flex',
+        flexDirection: 'row-reverse' // הופך את סדר ה-X והחץ אם שניהם קיימים
     },
     "& input::-webkit-calendar-picker-indicator": {
         cursor: "pointer",
         marginRight: "auto",
         marginLeft: 0,
-        filter: "none",
     }
-};
+}
 
-function BaseFormField({ label, name, value, icon, options, multiline, rows = 1, handleChange, type = "text" }) {
-    const isSelect = Boolean(options && options.length > 0);
+    if (!isSearchable) {
+        return (
+            <TextField
+                sx={{ ...formFieldSx, minWidth: '50vh' }}
+                fullWidth
+                label={label}
+                name={name}
+                value={value}
+                onChange={handleChange}
+                rows={rows}
+                type={type}
+                InputLabelProps={type === 'date' ? { shrink: true } : undefined}
+                slotProps={(BaseSlotProps({icon}))}
+            />
+        );
+    }
 
+    // use autocomplete where there are options
     return (
-        <TextField
-            sx={formFieldSx}
-            fullWidth
-            label={label}
-            name={name}
-            value={value}
-            onChange={handleChange}
-            select={isSelect}
-            multiline={multiline}
-            rows={rows}
-            type={type}
-            InputLabelProps={type === 'date' ? { shrink: true } : undefined}
-            slotProps={{
-                input: {
-                    startAdornment: icon && (
-                        <InputAdornment position="start" sx={{ mt: multiline ? -2 : 0 }}>
-                            {icon}
-                        </InputAdornment>
-                    ),
-                },
+        <Autocomplete
+            freeSolo // to add new values
+            options={options}
+            value={value || ''}
+            onInputChange={(event, newValue) => {
+                handleChange({ target: { name, value: newValue } });
             }}
-            SelectProps={isSelect ? {
-                MenuProps: {
-                    PaperProps: { sx: { direction: 'rtl' } },
-                    MenuListProps: { sx: { textAlign: 'right' } }
-                }
-            } : undefined}
-        >
-            {isSelect && options.map(p => (
-                <MenuItem key={p} value={p}>{p}</MenuItem>
-            ))}
-        </TextField>
+            componentsProps={{
+                paper: { sx: { direction: 'rtl', textAlign: 'right' } }
+            }}
+            renderInput={(params) => (
+                <TextField
+                    {...params}
+                    sx={{ ...formFieldSx, 
+                        minWidth: '50vh',
+                '& .MuiInputBase-root': {
+                    paddingLeft: '40px', 
+                    paddingRight: '0px !important'
+                }}}
+                    fullWidth
+                    label={label}
+                    name={name}
+                    InputLabelProps={{ shrink: true }}
+                    slotProps={(BaseSlotProps({icon, params}))}
+                />
+            )}
+        />
     );
 }
 
