@@ -19,6 +19,8 @@ import Home from './Home';
 import AllMovements from './AllMovements';
 import AddMovement from './AddMovement';
 import YearlySummary from './YearlySummary'
+import SummaryPage from './SummaryPage'
+import CategorySummaryPage from './CategorySummaryPage'
 
 import { useEffect } from 'react';
 
@@ -111,11 +113,11 @@ function App() {
       case 'movements':
         return <AllMovements movements={movements}/>;
       case 'categories':
-        return <Typography variant="h4">פירוט קטגוריות</Typography>;
+        return <CategorySummaryPage movements={movements}/>;
       case 'yearly':
         return <YearlySummary movements={movements}/>;
       case 'summary':
-        return <Typography variant="h4">סיכום נתונים</Typography>;
+        return <SummaryPage movements={movements}/>;
       default:
         return <Home income={income} outcome={outcome} net={net} categorySummaries={categorySummaries} thisMonthMovements={thisMonthMovements} />;
     }

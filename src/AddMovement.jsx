@@ -1,14 +1,11 @@
 import { useState } from 'react';
 import {
     Box,
-    TextField,
     Button,
     Paper,
     Typography,
-    Grid,
-    MenuItem
+    Grid
 } from '@mui/material';
-import InputAdornment from '@mui/material/InputAdornment';
 import Alert from '@mui/material/Alert';
 import Snackbar from '@mui/material/Snackbar';
 
@@ -18,11 +15,9 @@ import CategoryIcon from '@mui/icons-material/Category';
 import PaymentsIcon from '@mui/icons-material/Payments';
 import CreditCardIcon from '@mui/icons-material/CreditCard';
 import PersonIcon from '@mui/icons-material/Person';
-import CommentIcon from '@mui/icons-material/Comment';
-import MovementsTable from './MovementsTable';
+import BaseFormField from './BaseFormField'
 
 const title = 'הוספת תנועה חדשה';
-const fieldHeight = '56px';
 
 const initialFormState = {
     date: new Date().toISOString().split('T')[0], // default to today
@@ -35,41 +30,7 @@ const initialFormState = {
     comments: ''
 };
 
-const formFieldSx = {
-    direction: 'rtl',
-    '& .MuiInputBase-root': {
-        minHeight: fieldHeight,
-        minWidth: '100px',
-    },
-    '& label': {
-        left: 'auto',
-        transformOrigin: 'right',
-        transform: "translate(-5px, 16px) scale(1)"
-    }, '& legend': {
-        textAlign: 'right',
-    },
-    '& .MuiInputLabel-shrink': {
-        transform: "translate(5px, -12px) scale(0.75)",
-        right: 20,
-    }, '& .MuiInputBase-input': {
-        textAlign: "center",
-        unicodeBidi: 'plaintext'
-    },
-    '& .MuiSelect-select': {
-        display: 'flex',
-        pl: 5
-    },
-    '& .MuiSelect-icon': {
-        right: 'auto',
-        left: 5,
-    },
-    "& input::-webkit-calendar-picker-indicator": {
-        cursor: "pointer",
-        marginRight: "auto",
-        marginLeft: 0,
-        filter: "none",
-    }
-};
+const fieldHeight = '56px';
 
 const CURRENCIES = ['₪', '$', '€'];
 const PAYMENTS = ['מזומן', 'כרטיס אשראי', 'העברה בנקאית', 'ביט'];
@@ -83,50 +44,9 @@ function WrapFormField({ children, md = 4, sm = 6, xs = 12 }) {
     );
 }
 
-function BaseFormField({ label, name, value, icon, options, multiline, rows = 1, handleChange, type = "text" }) {
-    const isSelect = Boolean(options && options.length > 0);
-
-    return (
-        <TextField
-            sx={formFieldSx}
-            fullWidth
-            label={label}
-            name={name}
-            value={value}
-            onChange={handleChange}
-            select={isSelect}
-            multiline={multiline}
-            rows={rows}
-            type={type}
-            InputLabelProps={type === 'date' ? { shrink: true } : undefined}
-            slotProps={{
-                input: {
-                    startAdornment: icon && (
-                        <InputAdornment position="start" sx={{ mt: multiline ? -2 : 0 }}>
-                            {icon}
-                        </InputAdornment>
-                    ),
-                },
-            }}
-            SelectProps={isSelect ? {
-                MenuProps: {
-                    PaperProps: { sx: { direction: 'rtl' } },
-                    MenuListProps: { sx: { textAlign: 'right' } }
-                }
-            } : undefined}
-        >
-            {isSelect && options.map(p => (
-                <MenuItem key={p} value={p}>{p}</MenuItem>
-            ))}
-        </TextField>
-    );
-}
-
 function AddMovement({ onAdd }) {
     const [formData, setFormData] = useState(initialFormState);
     const [snackbar, setSnackbar] = useState({ open: false, message: '', severity: 'success' });
-
-    const handleClose = () => setSnackbar(prev => ({ ...prev, open: false }));
 
     const showNotification = (message, severity = 'success') => {
         setSnackbar({ open: true, message, severity });
