@@ -6,28 +6,28 @@ app.use(cors());
 app.use(express.json());
 
 // 1. MS SQL Configuration
-const sql = require('mssql/msnodesqlv8'); // שימוש בדרייבר שתומך ב-LocalDB
+const sql = require('mssql/msnodesqlv8'); // Driver that supports LOCAL DB
 
 const config = {
-    // ב-LocalDB משתמשים ב-ConnectionString במקום באובייקט config רגיל
     connectionString: 'Driver={ODBC Driver 18 for SQL Server};Server=(localdb)\\MSSQLLocalDB;AttachDbFileName=C:\\USERS\\TEST\\SOURCE\\REPOS\\FAMILYACCOUNTSAPP\\FAMILYACCOUNTSAPP\\ACOUNTINGHISTORYDB.MDF;Database=AcountingHistoryDB;Trusted_Connection=Yes;Encrypt=No;',
 };
 
-async function connectToDb() {
-    try {
-        let pool = await sql.connect(config);
-        console.log("Connected directly to MDF file via LocalDB");
+const poolPromise = new sql.ConnectionPool(config)
+    .connect()
+    .then(pool => {
+        console.log('🚀 Connected to MSSQL (.mdf)');
         return pool;
-    } catch (err) {
-        console.error("Connection failed:", err);
-    }
-}
+    })
+    .catch(err => {
+        console.error('❌ Database Connection Failed!', err);
+        process.exit(1); // סוגר את השרת אם אין חיבור ל-DB
+    });
 
 // 2. API Routes
 // GET: Fetch all movements
 app.get('/movements', async (req, res) => {
     try {
-        let pool = await connectToDb();
+        let pool = await poolPromise;
         let result = await pool.request().query('SELECT * FROM Movements ORDER BY date DESC');
         res.json(result.recordset);
     } catch (err) {
@@ -37,18 +37,53 @@ app.get('/movements', async (req, res) => {
 
 // POST: Add a new movement
 app.post('/movements', async (req, res) => {
-    const { date, description, amount, category } = req.body;
+    const { Id, Description, Category, Amount, BillingSource, BillingPerson, Comments, Date, Currency } = req.body;
+
     try {
-        let pool = await sql.connect(config);
+        const pool = await poolPromise;
+
         await pool.request()
-            .input('date', sql.DateTime2, date)
-            .input('desc', sql.NVarChar, description)
-            .input('amount', sql.Decimal(18, 2), amount)
-            .input('cat', sql.NVarChar, category)
-            .query('INSERT INTO Movements (date, description, amount, category) VALUES (@date, @desc, @amount, @cat)');
-        
-        res.status(201).send({ message: "Movement added!" });
+            .input('Id', sql.Int, Id)
+            .input('Description', sql.NVarChar, Description)
+            .input('Category', sql.NVarChar, Category)
+            .input('Amount', sql.Decimal(18, 2), Amount)
+            .input('BillingSource', sql.NVarChar, BillingSource)
+            .input('BillingPerson', sql.NVarChar, BillingPerson)
+            .input('Comments', sql.NVarChar, Comments)
+            .input('Date', sql.DateTime2, Date)
+            .input('Currency', sql.NVarChar, Currency)
+            .query(`
+                INSERT INTO Movements 
+                (Id, Description, Category, Amount, BillingSource, BillingPerson, Comments, Date, Currency)
+                VALUES 
+                (@Id, @Description, @Category, @Amount, @BillingSource, @BillingPerson, @Comments, @Date, @Currency)
+            `);
+
+        // return positive response
+        res.status(201).json({ message: "Movement added successfully!", data: req.body });
     } catch (err) {
+        console.error("SQL Error:", err.message);
+        res.status(500).send("Error saving to database: " + err.message);
+    }
+});
+
+app.delete('/movements/:id', async (req, res) => {
+    const { id } = req.params;
+    console.log(id);
+
+    try {
+        const pool = await poolPromise;
+        const result = await pool.request()
+            .input('Id', sql.Int, id)
+            .query('DELETE FROM Movements WHERE Id = @Id');
+
+        if (result.rowsAffected[0] > 0) {
+            res.json({ message: "Movement deleted successfully!", id });
+        } else {
+            res.status(404).send("Movement not found", id);
+        }
+    } catch (err) {
+        console.error("SQL Error:", err.message, id);
         res.status(500).send(err.message);
     }
 });

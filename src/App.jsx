@@ -35,7 +35,6 @@ const pageMargin = 4;
 
 // Function to get movements for the current month
 function GetMonthlyMovements(movements) {
-  console.log(movements)
   const now = new Date();
   const month = now.getMonth() + 1;
   const year = now.getFullYear();
@@ -82,6 +81,26 @@ function App() {
     });
 }, []);
 
+  const handleDelete = async (id) => {
+    // confirm deletion
+    if (!window.confirm(`האם למחוק את התנועה ${id}?`)) return;
+
+    try {
+      console.log(id);
+        const response = await fetch(`http://localhost:5000/movements/${id}`, {
+            method: 'DELETE',
+        });
+        console.log(response);
+
+        if (response.ok) {
+            // update state
+            setMovements(prev => prev.filter(m => m.Id !== id));
+        }
+    } catch (err) {
+        console.error("Delete failed:", err);
+    }
+  };
+
   const thisMonthMovements = GetMonthlyMovements(movements);
 
   const income = GetMonthlyIncome(thisMonthMovements);
@@ -108,13 +127,48 @@ function App() {
             outcome={outcome} 
             net={net} 
             categorySummaries={categorySummaries} 
-            thisMonthMovements={thisMonthMovements} 
+            thisMonthMovements={thisMonthMovements}
+            handleDelete={handleDelete} 
           />
         );
       case 'addMovement':
-        return <AddMovement movements={movements} onAdd={(newM) => setMovements([...movements, newM])} />;
+        return (<AddMovement 
+          movements={movements} 
+          onAdd={async (newM) => {
+            try {
+              const response = await fetch('http://localhost:5000/movements', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                  Id: newM.Id,
+                  Description: newM.Description,
+                  Category: newM.Category,
+                  Amount: parseFloat(newM.Amount),
+                  BillingSource: newM.BillingSource,
+                  BillingPerson: newM.BillingPerson,
+                  Comments: newM.Comments,
+                  Date: newM.Date,
+                  Currency: newM.Currency
+                }),
+              });
+
+              if (response.ok) {
+                const result = await response.json();
+                // update state
+                setMovements(prev => [...prev, result.data || result]);
+              } else {
+                throw new Error('Server returned an error');
+              }
+            } catch (err) {
+              console.error("Failed to add movement to SQL:", err, newM);
+              alert("שגיאה בשמירת התנועה בבסיס הנתונים");
+            }
+          }} 
+        />
+      );
       case 'movements':
-        return <AllMovements movements={movements}/>;
+        return <AllMovements movements={movements} 
+            handleDelete={handleDelete} />;
       case 'categories':
         return <CategorySummaryPage movements={movements}/>;
       case 'yearly':

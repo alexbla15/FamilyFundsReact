@@ -135,7 +135,7 @@ function EditButton(id) {
     );
 }
 
-function DeleteButton(id) {
+function DeleteButton({id, handleDelete}) {
 
     return (
         <TableCell align="center">
@@ -151,7 +151,7 @@ function MovementCell({ movement, column }) {
     const isDate = column === 'Date';
     const color = isAmount ? (movement.amount > 0 ? 'success.main' : 'error.main') : 'text.primary';
     const value = isDate && movement[column] 
-    ? new Date(movement[column]).toLocaleDateString() 
+    ? new Date(movement[column]).toLocaleDateString('he-IL')  
     : (movement[column] ?? '');
 
     return (
@@ -212,7 +212,7 @@ function MovementsTableHeader({ handleSort, orderBy, order, filters, handleFilte
     );
 }
 
-function MovementsTable({ title = DefaultTitle, selectedMovements }) {
+function MovementsTable({ title = DefaultTitle, selectedMovements, handleDelete }) {
     const [orderBy, setOrderBy] = useState(initialOrderBy);
     const [order, setOrder] = useState(initialOrder);
     const [filters, setFilters] = useState({ Date: '', Description: '', Category: '', Amount: '', Comments: '', Currency: '', BillingPerson: '', BillingSource: '' });
@@ -257,11 +257,11 @@ function MovementsTable({ title = DefaultTitle, selectedMovements }) {
                     <MovementsTableHeader handleSort={handleSort} orderBy={orderBy} order={order} filters={filters} handleFilterChange={handleFilterChange} />
                     <TableBody>
                         {paginated.map((m, idx) => (
-                            <TableRow key={m.id} sx={{ bgcolor: idx % 2 === 0 ? '#f5f6fa' : '#e0f9ff' }}>
-                                <EditButton id={m.id} />
-                                <DeleteButton id={m.id} />
+                            <TableRow key={m.Id} sx={{ bgcolor: idx % 2 === 0 ? '#f5f6fa' : '#e0f9ff' }}>
+                                <EditButton id={m.Id} />
+                                <DeleteButton id={m.Id} handleDelete={handleDelete}/>
                                 {COLUMNS.map(col => (
-                                    <MovementCell key={`${m.id}-${col}`} movement={m} column={col} />
+                                    <MovementCell key={`${m.Id}-${col}`} movement={m} column={col} />
                                 ))}
                             </TableRow>
                         ))}
