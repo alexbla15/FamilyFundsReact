@@ -134,6 +134,7 @@ function App() {
       case 'addMovement':
         return (<AddMovement 
           movements={movements} 
+          handleDelete={handleDelete}
           onAdd={async (newM) => {
             try {
               const response = await fetch('http://localhost:5000/movements', {
@@ -182,8 +183,8 @@ function App() {
 
   return (
     <Box sx={{minHeight: '100vh', bgcolor: layoutBackground }}>
-      <TopNavBar navItems={navItems} handleDrawerOpen={() => setDrawerOpen(true)} onNavigate={(view) => setCurrentView(view)} />
-      <BurgerDrawer navItems={navItems} drawerOpen={drawerOpen} handleDrawerClose={() => setDrawerOpen(false)} onNavigate={(view) => setCurrentView(view)}/>
+      <TopNavBar currentView={currentView} navItems={navItems} handleDrawerOpen={() => setDrawerOpen(true)} onNavigate={(view) => setCurrentView(view)} />
+      <BurgerDrawer currentView={currentView} navItems={navItems} drawerOpen={drawerOpen} handleDrawerClose={() => setDrawerOpen(false)} onNavigate={(view) => setCurrentView(view)}/>
       <Container maxWidth="xl" sx={{ my: pageMargin}}>
         {renderContent()}
       </Container>

@@ -143,7 +143,7 @@ const YearlySummary = ({ movements }) => {
                 <ResponsiveContainer >
                     <BarChart data={yearlyData} margin={{ top: 10, right: 10, left: 10, bottom: 40 }}>
                         <CartesianGrid strokeDasharray="3 3" vertical={false} />
-                        <MoneyXAxis />
+                        <MoneyXAxis/>
                         <MoneyYAxis />
                         <MoneyToolTip />
                         <CustomLegend />

@@ -1,51 +1,79 @@
 import {
     Typography,
-    Paper,
-    Grid,
+    Paper, Grow,
+    Grid, alpha
 } from '@mui/material';
 
-const title = 'סיכום חודשי';
-const titleIncome = 'הכנסות';
-const titleOutcome = 'הוצאות';
-const titleNet = 'נטו';
+const TITLE = 'סיכום חודשי';
 
-const incomeBg = '#e3fcec';
-const outcomeBg = '#ffeaea';
-const netBg = '#e3f9ff';
-const cardStyle = { p: 2, borderRadius: 3, textAlign: 'center', direction: 'rtl' };
-
-function MonthlyCard({ title, amount, bgcolor }) {
+function MonthlyCard({ title, amount, type }) {
     // Format: always show minus sign before the number for negatives
-    const formatted = new Intl.NumberFormat('en-US', {
+    const formatted = new Intl.NumberFormat('he-IL', {
+        style: 'currency',
+        currency: 'ILS',
         minimumFractionDigits: 2,
-        maximumFractionDigits: 2,
     }).format(amount);
-    const cardStyleWithBg = { ...cardStyle, bgcolor: bgcolor };
-    const color = amount >= 0 ? 'success.main' : 'error.main';
-    
+
+    const colorMap = {
+        income: 'success',
+        outcome: 'error',
+        net: amount >= 0 ? 'info' : 'warning',
+    };
+
+    const colorPath = colorMap[type];
+
     return (
-        <Paper sx={cardStyleWithBg}>
-            <Typography variant="subtitle1">{title}</Typography>
-            <Typography variant="h6" color={color} sx={{
-                fontWeight: 800,
-                direction: 'ltr'
+        <Paper elevation={0} sx={{ 
+                p: 2, 
+                borderRadius: 3, 
+                textAlign: 'center', 
+                bgcolor: (theme) => alpha(theme.palette[colorPath].main, 0.08),
+                border: (theme) => `1px solid ${alpha(theme.palette[colorPath].main, 0.2)}`,
+                boxSizing: 'border-box',
+                height: '100%',
+                transition: 'transform 0.2s',
+                '&:hover': { transform: 'scale(1.02)' }
             }}>
-                {formatted} ₪
+            <Typography variant="body2" color="text.secondary" fontWeight={600} gutterBottom>{title}</Typography>
+            <Typography variant="h5" 
+                sx={{ 
+                    fontWeight: 800, 
+                    color: `${colorPath}.main`,
+                    whiteSpace: 'nowrap'
+                }}>
+                {formatted}
             </Typography>
         </Paper>
     );
 }
 
 function MonthlySummary({ income, outcome, net }) {
+    const summaryData = [
+        { label: 'הכנסות', value: income, type: 'income' },
+        { label: 'הוצאות', value: outcome, type: 'outcome' },
+        { label: 'נטו', value: net, type: 'net' },
+    ];
+
+    const hasData = income !== 0 || outcome !== 0 || net !== 0;
+
     return (
-        <Paper elevation={3} sx={{ p: 4, borderRadius: 3, mb: 4 }}>
-            <Typography variant="h5" fontWeight={600} gutterBottom align="center">
-                {title}
+        <Paper elevation={3} sx={{ p: 2, borderRadius: 4, mb: 2, direction: 'rtl', height: '100%', width: '100%', boxSizing: 'border-box' }}>
+            <Typography variant="h5" fontWeight={800} align="center" sx={{ mb: 4, color: 'text.primary' }}>
+                {TITLE}
             </Typography>
-            <Grid container spacing={2} justifyContent="center" alignItems="center">
-                <MonthlyCard title={titleNet} amount={net} bgcolor={netBg} />
-                <MonthlyCard title={titleOutcome} amount={outcome} bgcolor={outcomeBg} />
-                <MonthlyCard title={titleIncome} amount={income} bgcolor={incomeBg} />
+            <Grid container spacing={2} justifyContent="center">
+                {summaryData.map((item, index) => (
+                    <Grid item xs={12} sm={4} key={item.label}>
+                        <Grow in={hasData} timeout={(index + 1) * 500}>
+                            <div style={{ width: '100%' }}>
+                        <MonthlyCard 
+                            title={item.label} 
+                            amount={item.value} 
+                            type={item.type} 
+                        /></div>
+                        </Grow>
+                    </Grid>
+                ))}
             </Grid>
         </Paper>
     );

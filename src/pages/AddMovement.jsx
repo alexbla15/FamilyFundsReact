@@ -1,28 +1,15 @@
-import { useState } from 'react';
-import {
-    Box,
-    Button,
-    Paper,
-    Typography,
-    Grid
-} from '@mui/material';
-import Alert from '@mui/material/Alert';
-import Snackbar from '@mui/material/Snackbar';
+import { useState, useEffect, useMemo } from 'react';
+import { Box, Button, Paper, Typography, Grid, Alert, Snackbar } from '@mui/material';
+import { 
+    Add as AddIcon, Description as DescriptionIcon, Category as CategoryIcon, 
+    Payments as PaymentsIcon, CreditCard as CreditCardIcon, Person as PersonIcon 
+} from '@mui/icons-material';
 
-import AddIcon from '@mui/icons-material/Add';
-import DescriptionIcon from '@mui/icons-material/Description';
-import CategoryIcon from '@mui/icons-material/Category';
-import PaymentsIcon from '@mui/icons-material/Payments';
-import CreditCardIcon from '@mui/icons-material/CreditCard';
-import PersonIcon from '@mui/icons-material/Person';
-import BaseFormField from '../components/BaseFormField'
-
+import BaseFormField from '../components/BaseFormField';
 import MovementsTable from '../components/MovementsTable';
 
-const title = 'הוספת תנועה חדשה';
-
-const initialFormState = {
-    Date: new Date().toISOString().split('T')[0], // default to today
+const INITIAL_FORM_STATE = {
+    Date: new Date().toISOString().split('T')[0],
     Description: '',
     Category: '',
     Amount: '',
@@ -32,150 +19,141 @@ const initialFormState = {
     Comments: ''
 };
 
-const fieldHeight = '56px';
-
-function WrapFormField({ children, md = 4, sm = 6, xs = 12 }) {
-    return (
-        <Grid item xs={xs} sm={sm} md={md}>
-            {children}
-        </Grid>
-    );
-}
-
-function AddMovement({ movements, onAdd }) {
-    const [formData, setFormData] = useState(initialFormState);
+function AddMovement({ movements, onAdd, handleDelete }) {
+    const [formData, setFormData] = useState(INITIAL_FORM_STATE);
     const [snackbar, setSnackbar] = useState({ open: false, message: '', severity: 'success' });
     const [selectedMovements, setSelectedMovements] = useState([]);
 
-    const comments = Array.from(new Set(movements.map(m => m.Comments).filter(Boolean)));
-    const descriptions = Array.from(new Set(movements.map(m => m.Description).filter(Boolean)));
-    const categories = Array.from(new Set(movements.map(m => m.Category).filter(Boolean)));
-    const sources = Array.from(new Set(movements.map(m => m.BillingSource).filter(Boolean)));
-    const persons = Array.from(new Set(movements.map(m => m.BillingPerson).filter(Boolean)));
-    const currencies = Array.from(new Set(movements.map(m => m.Currency).filter(Boolean)));
+    // calculate lists only when data changes
+    const options = useMemo(() => {
+        const getUniques = (key) => [...new Set(movements.map(m => m[key]).filter(Boolean))];
+        return {
+            descriptions: getUniques('Description'),
+            categories: getUniques('Category'),
+            sources: getUniques('BillingSource'),
+            persons: getUniques('BillingPerson'),
+            currencies: getUniques('Currency'),
+            comments: getUniques('Comments'),
+        };
+    }, [movements]);
 
-    const showNotification = (message, severity = 'success') => {
-        setSnackbar({ open: true, message, severity });
-    };
+    useEffect(() => {
+    if (formData.Description) {
+        const filtered = movements.filter(m => m.Description === formData.Description);
+        setSelectedMovements([...filtered].sort((a, b) => (b.Id || 0) - (a.Id || 0)));
+        }
+    }, [movements, formData.Description]);
 
     const handleChange = (e) => {
         const { name, value } = e.target;
 
-        if (name === 'Amount') {
-            const regex = /^-?\d*\.?\d*$/;
-            if (value !== '' && !regex.test(value))
-                return;
-        }
+        // validate the amount
+        if (name === 'Amount' && value !== '' && !/^-?\d*\.?\d*$/.test(value)) return;
 
-        if (name === 'Description' && value) {
-            const filtered = movements.filter(m => m.Description === value);
-            setSelectedMovements(filtered);
-        
-            if (value && filtered.length > 0) {
-            const lastMov = [...filtered].sort((a, b) => b.Id - a.Id)[0];
+        let newFormData = { ...formData, [name]: value };
 
-                if (lastMov) {
-                    setFormData(prev => ({
-                        ...prev,
-                        Description: value,
-                        Category: lastMov.Category || prev.Category,
-                        BillingSource: lastMov.BillingSource || prev.BillingSource,
-                        BillingPerson: lastMov.BillingPerson || prev.BillingPerson,
-                        Currency: lastMov.Currency || prev.Currency,
-                        Amount: lastMov.Amount || prev.Amount,
-                        Comments: lastMov.Comments || prev.Comments
-                    }));
-                    return; // stop here, since the state is updated
-                }
+        // auto-fill automated logic based on description
+        if (name === 'Description') {
+            const history = movements.filter(m => m.Description === value);
+            setSelectedMovements(history);
+
+            if (history.length > 0) {
+                const last = [...history].sort((a, b) => (b.Id || 0) - (a.Id || 0))[0];
+                newFormData = {
+                    ...newFormData,
+                    Category: last.Category || formData.Category,
+                    BillingSource: last.BillingSource || formData.BillingSource,
+                    BillingPerson: last.BillingPerson || formData.BillingPerson,
+                    Currency: last.Currency || formData.Currency,
+                    Amount: last.Amount || formData.Amount,
+                    Comments: last.Comments || formData.Comments
+                };
             }
         }
 
-        setFormData(prev => ({ ...prev, [name]: value }));
+        setFormData(newFormData);
     };
 
     const handleSubmit = (e) => {
         e.preventDefault();
         if (!formData.Amount || !formData.Description) {
-            showNotification('חובה למלא סכום ותיאור!', 'error');
+            setSnackbar({ open: true, message: 'חובה למלא סכום ותיאור!', severity: 'error' });
             return;
         }
-
-        try {
-            const maxId = movements.length > 0
+        
+        
+        const maxId = movements.length > 0
                 ? Math.max(...movements.map(m => m.Id || 0))
                 : 0;
-            const nextId = maxId + 1;
+        const nextId = maxId + 1;
 
-            onAdd({ ...formData, Id: nextId });
-            setFormData(initialFormState);
-            showNotification('התנועה נוספה בהצלחה!', 'success');
-        } catch (err) {
-            showNotification('שגיאה בשמירת הנתונים', 'error');
-        }
+        onAdd({ ...formData, Id: nextId });
+        setSnackbar({ open: true, message: 'התנועה נוספה בהצלחה!', severity: 'success' });
     };
 
     return (
-        <>
-            <Paper elevation={3} sx={{ p: 3, borderRadius: 3, mb: 4, direction: 'rtl' }}>
-                <Typography variant="h6" fontWeight={700} gutterBottom align="right">
-                    {title}
+        <Box sx={{ direction: 'rtl' }}>
+            <Paper elevation={3} sx={{ p: 4, borderRadius: 3, mb: 4 }}>
+                <Typography variant="h5" fontWeight={800} gutterBottom sx={{ mb: 3 }}>
+                    הוספת תנועה חדשה
                 </Typography>
+                
                 <Box component="form" onSubmit={handleSubmit} noValidate>
-                    <Grid container spacing={2}>
-                        <WrapFormField><BaseFormField type="date" label="תאריך" value={formData.Date} handleChange={handleChange} /></WrapFormField>
-                        <WrapFormField><BaseFormField icon={<DescriptionIcon fontSize="small" />} label="תיאור" name="Description" value={formData.Description} handleChange={handleChange} options={descriptions} /></WrapFormField>
-                        <WrapFormField><BaseFormField icon={<CategoryIcon fontSize="small" />} label="קטגוריה" name="Category" value={formData.Category} handleChange={handleChange} options={categories} /></WrapFormField>
-                        <WrapFormField><BaseFormField icon={<PaymentsIcon fontSize="small" />} label="סכום" type="text" name="Amount" value={formData.Amount} handleChange={handleChange} /></WrapFormField>
-                        <WrapFormField><BaseFormField label="מטבע" name="currency" value={formData.Currency} handleChange={handleChange} options={currencies} /></WrapFormField>
-                        <WrapFormField><BaseFormField icon={<PersonIcon fontSize="small" />} label="מי?" name="BillingPerson" value={formData.BillingPerson} handleChange={handleChange} options={persons} /></WrapFormField>
-                        <WrapFormField><BaseFormField icon={<CreditCardIcon fontSize="small" />} label="אמצעי" name="BillingSource" value={formData.BillingSource} handleChange={handleChange} options={sources} /></WrapFormField>
-                        <WrapFormField><BaseFormField icon={<CreditCardIcon fontSize="small" />} label="הערות" name="Comments" value={formData.Comments} handleChange={handleChange} options={comments} /></WrapFormField>
-                        <Grid item xs={12} sx={{ display: 'flex', justifyContent: 'flex-end' }}>
+                    <Grid container spacing={3}>
+                        <Grid item xs={12} sm={6} md={3}><BaseFormField type="date" label="תאריך" name="Date" value={formData.Date} handleChange={handleChange} /></Grid>
+                        <Grid item xs={12} sm={6} md={3}><BaseFormField icon={<DescriptionIcon />} label="תיאור" name="Description" value={formData.Description} handleChange={handleChange} options={options.descriptions} /></Grid>
+                        <Grid item xs={12} sm={6} md={3}><BaseFormField icon={<CategoryIcon />} label="קטגוריה" name="Category" value={formData.Category} handleChange={handleChange} options={options.categories} /></Grid>
+                        <Grid item xs={12} sm={6} md={3}><BaseFormField icon={<PaymentsIcon />} label="סכום" name="Amount" value={formData.Amount} handleChange={handleChange} /></Grid>
+                        
+                        <Grid item xs={12} sm={6} md={3}><BaseFormField icon={<PaymentsIcon />} label="מטבע" name="Currency" value={formData.Currency} handleChange={handleChange} options={options.currencies} /></Grid>
+                        <Grid item xs={12} sm={6} md={3}><BaseFormField icon={<PersonIcon />} label="מי?" name="BillingPerson" value={formData.BillingPerson} handleChange={handleChange} options={options.persons} /></Grid>
+                        <Grid item xs={12} sm={6} md={3}><BaseFormField icon={<CreditCardIcon />} label="אמצעי" name="BillingSource" value={formData.BillingSource} handleChange={handleChange} options={options.sources} /></Grid>
+                        <Grid item xs={12} sm={6} md={3}><BaseFormField icon={<CreditCardIcon />} label="הערות" name="Comments" value={formData.Comments} handleChange={handleChange} options={options.comments} /></Grid>
+
+                        <Grid item xs={12} sx={{ display: 'flex', justifyContent: 'flex-end', mt: 2 }}>
                             <Button
                                 variant="contained"
                                 type="submit"
+                                size="large"
                                 startIcon={<AddIcon sx={{ ml: 1 }} />}
-                                sx={{ maxHeight: fieldHeight, fontWeight: 700, borderRadius: 2 }}
+                                sx={{ px: 4, fontWeight: 700, borderRadius: 2, height: 56 }}
                             >
-                                הוסף תנועה
+                                שמור תנועה
                             </Button>
                         </Grid>
                     </Grid>
                 </Box>
             </Paper>
+
             <Snackbar
                 open={snackbar.open}
                 autoHideDuration={4000}
-                onClose={() => setSnackbar({ ...snackbar, open: false })}
+                onClose={() => setSnackbar(p => ({ ...p, open: false }))}
                 anchorOrigin={{ vertical: 'bottom', horizontal: 'center' }}
             >
-                <Alert onClose={() => setSnackbar({ ...snackbar, open: false })} variant="filled" severity={snackbar.severity}
-                    sx={{
-                        width: '100%',
+                <Alert 
+                    onClose={() => setSnackbar(p => ({ ...p, open: false }))} 
+                    severity={snackbar.severity}
+                    variant="filled"
+                    sx={{ 
+                        width: '100%', 
                         direction: 'rtl',
-                        fontSize: '1.2rem',
-                        fontWeight: 700,
-                        boxShadow: 6,
-                        position: 'relative',
-                        pl: 6,
-                        '& .MuiAlert-action': {
-                            position: 'absolute',
-                            top: '50%', // יורד לחצי הגובה
-                            transform: 'translateY(-50%)',
-                            left: 8, // make the X in the LEFT side
-                            right: 'auto',
-                            padding: 0
-                        },
-                        '& .MuiAlert-icon': { fontSize: '1.8rem', ml: 2 }
-                    }}>
+                        '& .MuiAlert-action': { mr: 'auto', ml: -1 } 
+                    }}
+                >
                     {snackbar.message}
                 </Alert>
             </Snackbar>
 
             {selectedMovements.length > 0 && (
-                <MovementsTable selectedMovements={selectedMovements} />
+                <Box sx={{ mt: 2 }}>
+                    <Typography variant="subtitle1" fontWeight={700} gutterBottom color="primary">
+                        תנועות קודמות עם תיאור דומה:
+                    </Typography>
+                    <MovementsTable handleDelete={handleDelete} selectedMovements={selectedMovements} />
+                </Box>
             )}
-        </>
+        </Box>
     );
 }
 

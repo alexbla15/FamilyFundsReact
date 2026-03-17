@@ -1,21 +1,47 @@
-import { Typography } from '@mui/material';
+import { Typography, Container, Box } from '@mui/material';
 
 import MonthlySummary from '../components/MonthlySummary';
 import CategorySummaries from '../components/CategorySummeries';
 import MovementsTable from '../components/MovementsTable';
 
-const title = 'ברוכים הבאים לאתר ניהול הכספים המשפחתי!';
+const TITLE = 'ברוכים הבאים לאתר ניהול הכספים המשפחתי!';
 
 function Home({ income, outcome, net, categorySummaries, thisMonthMovements, handleDelete }) {
     return (
-        <>
-            <Typography variant="h4" align="center" sx={{ mt: 4, direction: 'rtl', mb: 4 }}>
-                {title}
+        <Container maxWidth="lg" sx={{ py: 4, direction: 'rtl' }}>
+            <Typography 
+                variant="h4" 
+                align="center" 
+                fontWeight={800}
+                sx={{ 
+                    mb: 5, 
+                    color: 'primary.main',
+                }}
+            >
+                {TITLE}
             </Typography>
-            <MonthlySummary income={income} outcome={outcome} net={net} />
-            <CategorySummaries categorySummaries={categorySummaries} />
-            <MovementsTable selectedMovements={thisMonthMovements} handleDelete={handleDelete}/>
-        </>
+
+            <Box sx={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
+                <section>
+                    <MonthlySummary income={income} outcome={outcome} net={net} />
+                </section>
+
+                <section>
+                    <CategorySummaries categorySummaries={categorySummaries} />
+                </section>
+
+                <section>
+                    <Typography variant="h6" sx={{ mb: 2, fontWeight: 700 }}>
+                        תנועות אחרונות החודש
+                    </Typography>
+                    <MovementsTable 
+                        selectedMovements={thisMonthMovements} 
+                        handleDelete={handleDelete}
+                    />
+                </section>
+                
+            </Box>
+        </Container>
     );
 }
 

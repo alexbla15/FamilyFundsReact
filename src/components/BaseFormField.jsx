@@ -1,7 +1,34 @@
-import { Autocomplete, TextField, InputAdornment, MenuItem } from '@mui/material';
-import { useTheme } from '@mui/material/styles';
+import { Autocomplete, TextField, InputAdornment } from '@mui/material';
 
-const fieldHeight = '56px';
+const FIELD_HEIGHT = '56px';
+
+const formFieldSx = {
+    direction: 'rtl',
+    '& .MuiInputBase-root': {
+        minHeight: FIELD_HEIGHT,
+        minWidth: '50vh',
+    },
+    '& label': {
+        left: 'auto',
+        transform: "translate(-5px, 16px) scale(1)",
+        transformOrigin: 'right',
+    },
+    '& legend': { textAlign: 'right' },
+    '& .MuiInputLabel-shrink': {
+        transform: "translate(5px, -12px) scale(0.75)",
+        right: 20,
+    },
+    '& .MuiInputBase-input': {
+        textAlign: "right",
+        unicodeBidi: 'plaintext'
+    },
+    '& .MuiAutocomplete-endAdornment': {
+        right: 'auto',
+        left: '8px',
+        display: 'flex',
+        flexDirection: 'row-reverse'
+    }
+};
 
 function BaseSlotProps({icon, params = {}}){
     return ({
@@ -16,57 +43,32 @@ function BaseSlotProps({icon, params = {}}){
     });
 }
 
-function BaseFormField({ label, name, value, icon, options, rows = 1, handleChange, type = "text" }) {
-    const isSearchable = Boolean(options && options.length > 0);
+function BaseFormField({ label, name, value, icon, options = [], rows = 1, handleChange, type = "text" }) {
+    const isSearchable = options.length > 0;
 
-    const theme = useTheme();
-
-const formFieldSx = {
-    direction: 'rtl',
-    '& .MuiInputBase-root': {
-        minHeight: fieldHeight,
-        minWidth: '50vh',
-    },
-    '& label': {
-        left: 'auto',
-        transformOrigin: 'right',
-        transform: "translate(-5px, 16px) scale(1)"
-    },
-    '& legend': { textAlign: 'right' },
-    '& .MuiInputLabel-shrink': {
-        transform: "translate(5px, -12px) scale(0.75)",
-        right: 20,
-    },
-    '& .MuiInputBase-input': {
-        textAlign: "center",
-        unicodeBidi: 'plaintext'
-    },
-    '& .MuiAutocomplete-endAdornment': {
-        right: 'auto',
-        left: '8px', // מרחק מהקצה השמאלי
-        display: 'flex',
-        flexDirection: 'row-reverse' // הופך את סדר ה-X והחץ אם שניהם קיימים
-    },
-    "& input::-webkit-calendar-picker-indicator": {
-        cursor: "pointer",
-        marginRight: "auto",
-        marginLeft: 0,
-    }
-}
+    const startAdornment = icon ? (
+        <InputAdornment position="start" sx={{ color: 'info.main' }}>
+            {icon}
+        </InputAdornment>
+    ) : null;
 
     if (!isSearchable) {
         return (
             <TextField
-                sx={{ ...formFieldSx, minWidth: '50vh' }}
+                sx={formFieldSx}
                 fullWidth
                 label={label}
                 name={name}
                 value={value}
                 onChange={handleChange}
+                multiline={rows > 1}
                 rows={rows}
                 type={type}
                 InputLabelProps={type === 'date' ? { shrink: true } : undefined}
-                slotProps={(BaseSlotProps({icon}))}
+                slotProps={{
+                    input: { startAdornment },
+                    inputLabel: { shrink: type === 'date' || undefined }
+                }}
             />
         );
     }
@@ -77,26 +79,37 @@ const formFieldSx = {
             freeSolo // to add new values
             options={options}
             value={value || ''}
-            onInputChange={(event, newValue) => {
-                handleChange({ target: { name, value: newValue } });
-            }}
-            componentsProps={{
+            onInputChange={(e, newValue) => handleChange({ target: { name, value: newValue } })}
+            onChange={(e, newValue) => handleChange({ target: { name, value: newValue } })}
+            slotProps={{
                 paper: { sx: { direction: 'rtl', textAlign: 'right' } }
             }}
             renderInput={(params) => (
                 <TextField
                     {...params}
-                    sx={{ ...formFieldSx, 
+                    sx={{
+                        ...formFieldSx,
                         minWidth: '50vh',
-                '& .MuiInputBase-root': {
-                    paddingLeft: '40px', 
-                    paddingRight: '0px !important'
-                }}}
+                        '& .MuiInputBase-root': {
+                            paddingRight: '0px !important'
+                        }
+                    }}
                     fullWidth
                     label={label}
                     name={name}
-                    InputLabelProps={{ shrink: true }}
-                    slotProps={(BaseSlotProps({icon, params}))}
+                    slotProps={{
+                        ...params.slotProps,
+                        input: {
+                            ...params.InputProps,
+                            startAdornment: (
+                                <>
+                                    {startAdornment}
+                                    {params.InputProps.startAdornment}
+                                </>
+                            ),
+                        },
+                        inputLabel: { shrink: true }
+                    }}
                 />
             )}
         />

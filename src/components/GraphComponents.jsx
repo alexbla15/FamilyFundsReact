@@ -1,50 +1,56 @@
-import useState from 'react';
+import React, { useCallback } from 'react';
 import { useTheme } from '@mui/material/styles';
 import { Tooltip, XAxis, YAxis, Legend } from 'recharts';
 
-export function MoneyXAxis({dataKey}) {
+const CHART_CONFIG = {
+    fontFamily: 'system-ui, -apple-system, sans-serif',
+    axisStroke: '#E0E0E0',
+    tickColor: '#666',
+    tooltipShadow: '0px 4px 12px rgba(0,0,0,0.1)',
+};
+
+export function MoneyXAxis({ dataKey }) {
     return (
-        <XAxis 
+        <XAxis
             dataKey={dataKey}
-            reversed={true} 
             tickLine={false}
-            axisLine={{ stroke: '#E0E0E0', strokeWidth: 1 }}
-            padding={{ left: 30, right: 30 }} 
-            tick={{ 
-                dy: 12, 
-                fill: '#666', 
+            axisLine={{ stroke: CHART_CONFIG.axisStroke, strokeWidth: 1 }}
+            padding={{ left: 30, right: 30 }}
+            tick={{
+                dy: 12,
+                fill: CHART_CONFIG.tickColor,
                 fontWeight: 500,
-                fontFamily: 'system-ui'
-            }} 
+                fontFamily: CHART_CONFIG.fontFamily
+            }}
         />
     );
 }
 
 export function MoneyYAxis() {
     return (
-        <YAxis 
+        <YAxis
             orientation="left"
-            tickLine={false} // מראה נקי בלי צ'ופצ'יקים
-            axisLine={false} // מראה מודרני בלי הקו האנכי הראשי
-            tick={{ 
-                dx: -10, 
-                fill: '#888', 
+            tickLine={false}
+            axisLine={false}
+            tick={{
+                dx: -10,
+                fill: CHART_CONFIG.tickColor,
                 fontWeight: 500,
-                fontFamily: 'system-ui',
-                style: { direction: 'ltr' } // מבטיח שהמינוס יופיע משמאל: -5
+                fontFamily: CHART_CONFIG.fontFamily,
+                style: { direction: 'ltr' } // fix negative values
             }}
-            tickFormatter={(val) => `${val.toLocaleString()} ₪`} 
-            width={100}
+            tickFormatter={(val) => `${val.toLocaleString()} ₪`}
+            width={90}
         />
     );
 }
 
-export function CustomLegend(){
-    return (<Legend verticalAlign="top" height={36} formatter={(value) => (
-                                <span style={{ marginRight: '8px', marginLeft: '20px', color: '#333' }}>
-                                    {value}
-                                </span>
-                            )} />);
+export function CustomLegend() {
+    return (<Legend verticalAlign="top" height={45} formatter={(value) => (
+        <span style={{ marginRight: '8px', marginLeft: '20px', color: '#333', fontWeight: 500 }}>
+            {value}
+        </span>
+    )} />);
 }
 
 export function MoneyToolTip() {
@@ -52,28 +58,35 @@ export function MoneyToolTip() {
         contentStyle={{
             direction: 'rtl',
             textAlign: 'right',
-            borderRadius: '8px',
+            borderRadius: '12px',
             border: 'none',
-            boxShadow: '0px 4px 12px rgba(0,0,0,0.1)'
+            boxShadow: CHART_CONFIG.tooltipShadow,
+            padding: '10px'
         }}
         itemStyle={{
             textAlign: 'right',
-            padding: '2px 0'
+            padding: '2px 0',
+            fontSize: '14px'
         }}
         labelStyle={{
             fontWeight: 'bold',
-            marginBottom: '5px',
-            color: '#333'
+            marginBottom: '8px',
+            color: '#1A1A1A',
+            borderBottom: `1px solid ${CHART_CONFIG.axisStroke}`,
+            paddingBottom: '4px'
         }}
-        formatter={(value, name) => {
-            const formattedValue = `\u200E${value.toLocaleString()} ₪`
-            return ([formattedValue, name]);
-        }} />);
+        formatter={(value, name) => [
+            <span key={name} style={{ direction: 'ltr', display: 'inline-block' }}>
+                {`₪${value.toLocaleString()}`}
+            </span>,
+            name
+        ]}
+    />);
 }
 
 export function useColorPalette() {
     const theme = useTheme();
-    
+
     const palette = [
         theme.palette.primary.main,
         theme.palette.secondary.main,
@@ -83,5 +96,6 @@ export function useColorPalette() {
         theme.palette.info.main,
     ];
 
-    return (index) => palette[index % palette.length];
+    // stable function that won't change in each rendering
+    return useCallback((index) => palette[index % palette.length], [palette]);
 }
