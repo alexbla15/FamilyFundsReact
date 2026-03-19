@@ -19,7 +19,7 @@ const INITIAL_FORM_STATE = {
     Comments: ''
 };
 
-function AddMovement({ movements, onAdd, handleDelete }) {
+function AddMovement({ movements, onAdd, handleDelete, handleUpdate }) {
     const [formData, setFormData] = useState(INITIAL_FORM_STATE);
     const [snackbar, setSnackbar] = useState({ open: false, message: '', severity: 'success' });
     const [selectedMovements, setSelectedMovements] = useState([]);
@@ -150,7 +150,7 @@ function AddMovement({ movements, onAdd, handleDelete }) {
                     <Typography variant="subtitle1" fontWeight={700} gutterBottom color="primary">
                         תנועות קודמות עם תיאור דומה:
                     </Typography>
-                    <MovementsTable handleDelete={handleDelete} selectedMovements={selectedMovements} />
+                    <MovementsTable handleDelete={handleDelete} selectedMovements={selectedMovements} handleUpdate={handleUpdate}/>
                 </Box>
             )}
         </Box>

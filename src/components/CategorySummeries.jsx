@@ -63,13 +63,17 @@ const CategorySummaryCard = ({ category, net }) => {
 /// @param {Object} props - Component props
 /// @param {Array} props.categorySummaries - Array of category summary objects, each containing category name, income, outcome, and net amount
 function CategorySummaries({ categorySummaries }) {
+    const sortedSummaries = useMemo(() => {
+        return [...categorySummaries].sort((a, b) => a.net - b.net); 
+    }, [categorySummaries]);
+
     return (
         <Paper elevation={3} sx={CARD_CONTAINER_STYLE}>
             <Typography variant="h5" fontWeight={700} gutterBottom align="center" sx={{ mb: 4 }}>
                 {TITLE}
             </Typography>
             <Grid container spacing={3}>
-                {categorySummaries.map((cat, index) => (
+                {sortedSummaries.map((cat, index) => (
                     <Grid item xs={12} sm={6} md={4} key={cat.category} sx={{ display: 'flex' }} >
                         <Grow in={true} style={{ transformOrigin: '0 0 0' }} {...({ timeout: (index + 1) * 300 })}>
                             <div style={{ display: 'flex', width: '100%' }}>

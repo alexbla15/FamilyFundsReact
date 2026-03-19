@@ -24,6 +24,7 @@ const poolPromise = new sql.ConnectionPool(config)
     });
 
 // 2. API Routes
+
 // GET: Fetch all movements
 app.get('/movements', async (req, res) => {
     try {
@@ -69,7 +70,7 @@ app.post('/movements', async (req, res) => {
 
 app.delete('/movements/:id', async (req, res) => {
     const { id } = req.params;
-    console.log(id);
+    console.log('delete ' + id);
 
     try {
         const pool = await poolPromise;
@@ -85,6 +86,69 @@ app.delete('/movements/:id', async (req, res) => {
     } catch (err) {
         console.error("SQL Error:", err.message, id);
         res.status(500).send(err.message);
+    }
+});
+
+app.put('/movements/:id', async (req, res) => {
+
+    const { id } = req.params;
+
+    console.log('update ' + id + ' : ' + JSON.stringify(req.body));
+
+    const { 
+        Description, 
+        Category, 
+        Amount, 
+        BillingSource, 
+        BillingPerson, 
+        Comments, 
+        Date, 
+        Currency 
+    } = req.body;
+
+    try {
+        const query = `
+            UPDATE Movements 
+            SET Description = @desc, 
+                Category = @cat, 
+                Amount = @amount, 
+                BillingSource = @source, 
+                BillingPerson = @person, 
+                Comments = @comm, 
+                Date = @date, 
+                Currency = @curr
+            WHERE Id = @id
+        `;
+
+        const pool = await poolPromise;
+        
+        const result = await pool.request()
+        .input('id', sql.Int, id)
+        .input('desc', sql.NVarChar, Description)
+        .input('cat', sql.NVarChar, Category)
+        .input('amount', sql.Decimal(10, 2), Amount)
+        .input('source', sql.NVarChar, BillingSource)
+        .input('person', sql.NVarChar, BillingPerson)
+        .input('comm', sql.NVarChar, Comments)
+        .input('date', sql.Date, Date)
+        .input('curr', sql.NVarChar, Currency)
+        .query(query);
+
+        res.status(200).send({ message: 'Movement updated successfully' });
+    } catch (err) {
+        console.error('SQL Update Error:', err);
+        res.status(500).send({ error: 'Failed to update movement in database' });
+    }
+});
+
+app.get('/rates', async (req, res) => {
+    try {
+        const pool = await poolPromise;
+        const result = await pool.request().query('SELECT * FROM ExchangeRates');
+        res.json(result.recordset);
+    } catch (err) {
+        console.error("Error fetching rates:", err);
+        res.status(500).json({ error: "Failed to fetch rates" });
     }
 });
 

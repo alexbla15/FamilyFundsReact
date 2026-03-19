@@ -85,8 +85,8 @@ const YearlySummary = ({ movements }) => {
 
             const data = { name };
             PERSONS.forEach(p => {
-                data[`${p}_income`] = monthMovs.filter(m => m.BillingPerson === p && m.Amount > 0).reduce((s, m) => s + m.Amount, 0);
-                data[`${p}_outcome`] = monthMovs.filter(m => m.BillingPerson === p && m.Amount < 0).reduce((s, m) => s + Math.abs(m.Amount), 0);
+                data[`${p}_income`] = monthMovs.filter(m => m.BillingPerson === p && m.AmountILS > 0).reduce((s, m) => s + m.AmountILS, 0);
+                data[`${p}_outcome`] = monthMovs.filter(m => m.BillingPerson === p && m.AmountILS < 0).reduce((s, m) => s + Math.abs(m.AmountILS), 0);
                 data[`${p}_net`] = data[`${p}_income`] - data[`${p}_outcome`];
             });
 

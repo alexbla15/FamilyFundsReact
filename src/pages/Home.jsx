@@ -6,7 +6,7 @@ import MovementsTable from '../components/MovementsTable';
 
 const TITLE = 'ברוכים הבאים לאתר ניהול הכספים המשפחתי!';
 
-function Home({ income, outcome, net, categorySummaries, thisMonthMovements, handleDelete }) {
+function Home({ income, outcome, net, categorySummaries, thisMonthMovements, handleDelete, handleUpdate }) {
     return (
         <Container maxWidth="lg" sx={{ py: 4, direction: 'rtl' }}>
             <Typography 
@@ -37,6 +37,7 @@ function Home({ income, outcome, net, categorySummaries, thisMonthMovements, han
                     <MovementsTable 
                         selectedMovements={thisMonthMovements} 
                         handleDelete={handleDelete}
+                        handleUpdate={handleUpdate}
                     />
                 </section>
                 

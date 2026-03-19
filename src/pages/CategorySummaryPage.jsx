@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react';
+import { useState, useMemo } from 'react';
 import {
     Box, Typography, Paper, Table, TableBody, TableCell, TableContainer, Stack,
     TableHead, TableRow, Grid, Alert, alpha
@@ -12,7 +12,6 @@ import { MoneyToolTip, MoneyXAxis, MoneyYAxis, CustomLegend } from '../component
 
 const TITLE = 'ניתוח קטגוריות';
 
-// פונקציית עזר לחישוב מגמות רב-שנתיות
 const calculateYearlyTrend = (movements, category) => {
     if (!category) return [];
 
@@ -22,8 +21,8 @@ const calculateYearlyTrend = (movements, category) => {
         const yearMovs = movements.filter(m =>
             m.Category === category && new Date(m.Date).getFullYear() === year
         );
-        const income = yearMovs.filter(m => m.Amount > 0).reduce((s, m) => s + m.Amount, 0);
-        const outcome = yearMovs.filter(m => m.Amount < 0).reduce((s, m) => s + m.Amount, 0);
+        const income = yearMovs.filter(m => m.AmountILS > 0).reduce((s, m) => s + m.AmountILS, 0);
+        const outcome = yearMovs.filter(m => m.AmountILS < 0).reduce((s, m) => s + m.AmountILS, 0);
         return { year, הכנסה: income, הוצאה: outcome, נטו: income + outcome };
     }).filter(row => row.הכנסה !== 0 || row.הוצאה !== 0);
 };
@@ -37,7 +36,7 @@ const CategorySummaryPage = ({ movements = [] }) => {
     const [selectedCategory, setSelectedCategory] = useState('');
     const [selectedYear, setSelectedYear] = useState(new Date().getFullYear());
 
-    // עיבוד נתונים לטבלה כולל חישוב סכום כולל לקטגוריה
+    // process data
     const { tableData, categoryTotal } = useMemo(() => {
         if (!selectedCategory) return { tableData: [], categoryTotal: 0 };
         
@@ -50,7 +49,7 @@ const CategorySummaryPage = ({ movements = [] }) => {
         let total = 0;
         filtered.forEach(m => {
             const desc = m.Description || m.description || 'ללא תיאור';
-            const amount = Number(m.Amount || m.amount || 0);
+            const amount = Number(m.AmountILS || m.AmountILS || 0);
             groups[desc] = (groups[desc] || 0) + amount;
             total += amount;
         });
@@ -115,7 +114,6 @@ const CategorySummaryPage = ({ movements = [] }) => {
                                             </TableRow>
                                         </TableHead>
                                         <TableBody>
-                                            {/* שורת סיכום קטגוריה בולטת */}
                                             <TableRow sx={{ bgcolor: alpha(theme.palette.primary.main, 0.1) }}>
                                                 <TableCell align="right" sx={{ fontWeight: 900 }}>סה"כ שנתי לקטגוריה</TableCell>
                                                 <TableCell align="center" sx={{ 

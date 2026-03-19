@@ -1,4 +1,4 @@
-import React, { useState, useMemo, useEffect } from 'react';
+import { useState, useMemo, useEffect } from 'react';
 import {
     Box, Typography, Paper, Table, TableBody, TableCell, TableContainer,
     TableHead, TableRow, TextField, Button, Alert, Snackbar, alpha
@@ -93,7 +93,7 @@ const SummaryPage = ({ movements = [] }) => {
                                     key={row.source} 
                                     hover 
                                     sx={{ 
-                                        height: 70, // גובה שורה קבוע - מונע את ה"קפיצה" בזמן הקלדה
+                                        height: 70,
                                         '&:nth-of-type(even)': { bgcolor: 'grey.50' } 
                                     }}
                                 >
@@ -108,7 +108,7 @@ const SummaryPage = ({ movements = [] }) => {
                                             autoComplete="off"
                                             sx={{ 
                                                 width: 130, 
-                                                '& .MuiInputBase-root': { height: 45 }, // קיבוע גובה השדה
+                                                '& .MuiInputBase-root': { height: 45 }, 
                                                 '& input': { textAlign: 'center', fontWeight: 700 } 
                                             }}
                                         />

@@ -1,5 +1,5 @@
 //#region Imports
-import { useState } from 'react';
+import { useState, useMemo } from 'react';
 import {
   Box,
   Container,
@@ -45,11 +45,11 @@ function GetMonthlyMovements(movements) {
 }
 
 function GetMonthlyIncome(movements) {
-  return movements.filter(m => m.Amount > 0).reduce((acc, m) => acc + m.Amount, 0);
+  return movements.filter(m => m.Amount > 0).reduce((acc, m) => acc + m.AmountILS, 0);
 }
 
 function GetMonthlyOutcome(movements) {
-  return movements.filter(m => m.Amount < 0).reduce((acc, m) => acc + m.Amount, 0);
+  return movements.filter(m => m.Amount < 0).reduce((acc, m) => acc + m.AmountILS, 0);
 }
 
 function GetCategoriesSummaries(movements) {
@@ -63,7 +63,6 @@ function GetCategoriesSummaries(movements) {
       income: catIncome,
       outcome: catOutcome,
       net: catIncome + catOutcome,
-      
     };
   });
 }
@@ -71,15 +70,33 @@ function GetCategoriesSummaries(movements) {
 function App() {
   const [currentView, setCurrentView] = useState('home');
   const [movements, setMovements] = useState([]);
+  const [rates, setRates] = useState({});
   const [drawerOpen, setDrawerOpen] = useState(false);
 
   useEffect(() => {
   fetch('http://localhost:5000/movements')
     .then(res => res.json())
-    .then(data => {
-      setMovements(data);
+    .then(data => setMovements(data));
+
+    fetch('http://localhost:5000/rates')
+      .then(res => res.json())
+      .then(data => {
+        const ratesMap = data.reduce((acc, r) => ({ ...acc, [r.Currency]: r.Rate }), {});
+        setRates(ratesMap);
+      })
+      .catch(err => console.error("Failed to fetch rates:", err));
+  }, []);
+  
+const movementsWithILS = useMemo(() => {
+    return movements.map(m => {
+      const rate = rates[m.Currency] || 1;
+      return {
+        ...m,
+        AmountILS: Number(m.Amount || 0) * rate
+      };
     });
-}, []);
+  }, [movements, rates]);
+
 
   const handleDelete = async (id) => {
     // confirm deletion
@@ -101,7 +118,30 @@ function App() {
     }
   };
 
-  const thisMonthMovements = GetMonthlyMovements(movements);
+  const handleUpdate = async (updatedMovement) => {
+    try {
+        const response = await fetch(`http://localhost:5000/movements/${updatedMovement.Id}`, {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(updatedMovement),
+        });
+
+        if (response.ok) {
+            // so that the change will appear immeadiatly within the table, update the state
+            setMovements(prev => 
+                prev.map(m => m.Id === updatedMovement.Id ? updatedMovement : m)
+            );
+            console.log("התנועה עודכנה בהצלחה");
+        } else {
+            console.error("נכשלה הוראת העדכון בשרת");
+            alert("שגיאה בעדכון הנתונים בשרת");
+        }
+    } catch (err) {
+        console.error("Update failed:", err);
+    }
+};
+
+  const thisMonthMovements = GetMonthlyMovements(movementsWithILS);
 
   const income = GetMonthlyIncome(thisMonthMovements);
   const outcome = GetMonthlyOutcome(thisMonthMovements);
@@ -129,12 +169,14 @@ function App() {
             categorySummaries={categorySummaries} 
             thisMonthMovements={thisMonthMovements}
             handleDelete={handleDelete} 
+            handleUpdate={handleUpdate}
           />
         );
       case 'addMovement':
         return (<AddMovement 
           movements={movements} 
           handleDelete={handleDelete}
+          handleUpdate={handleUpdate}
           onAdd={async (newM) => {
             try {
               const response = await fetch('http://localhost:5000/movements', {
@@ -169,15 +211,16 @@ function App() {
       );
       case 'movements':
         return <AllMovements movements={movements} 
-            handleDelete={handleDelete} />;
+            handleDelete={handleDelete} handleUpdate={handleUpdate}/>;
       case 'categories':
-        return <CategorySummaryPage movements={movements}/>;
+        return <CategorySummaryPage movements={movementsWithILS}/>;
       case 'yearly':
-        return <YearlySummary movements={movements}/>;
+        return <YearlySummary movements={movementsWithILS}/>;
       case 'summary':
         return <SummaryPage movements={movements}/>;
       default:
-        return <Home income={income} outcome={outcome} net={net} categorySummaries={categorySummaries} thisMonthMovements={thisMonthMovements} />;
+        return <Home income={income} outcome={outcome} net={net} categorySummaries={categorySummaries} 
+        thisMonthMovements={thisMonthMovements} handleDelete={handleDelete} handleUpdate={handleUpdate}/>;
     }
   };
 
