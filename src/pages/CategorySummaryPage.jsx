@@ -4,11 +4,10 @@ import {
     TableHead, TableRow, Grid, Alert, alpha
 } from '@mui/material';
 import { useTheme } from '@mui/material/styles';
-import { LineChart, Line, CartesianGrid, ResponsiveContainer } from 'recharts';
-import BaseFormField from '../components/BaseFormField';
 import CategoryIcon from '@mui/icons-material/Category';
 import CalendarMonthIcon from '@mui/icons-material/CalendarMonth';
-import { MoneyToolTip, MoneyXAxis, MoneyYAxis, CustomLegend } from '../components/GraphComponents';
+import { LineChart, Line, CartesianGrid, ResponsiveContainer } from 'recharts';
+import { MoneyToolTip, MoneyXAxis, MoneyYAxis, CustomLegend, BaseFormField, } from '../components'
 
 const TITLE = 'ניתוח קטגוריות';
 

@@ -4,8 +4,8 @@ import {
     TableHead, TableRow, Button, Stack
 } from '@mui/material';
 import { blue, orange, purple, grey, amber } from '@mui/material/colors';
-import { BarChart, Bar, CartesianGrid, ResponsiveContainer, Cell } from 'recharts';
-import { MoneyToolTip, MoneyXAxis, MoneyYAxis, CustomLegend, useColorPalette } from '../components/GraphComponents';
+import { BarChart, Bar, CartesianGrid, ResponsiveContainer } from 'recharts';
+import { MoneyToolTip, MoneyXAxis, MoneyYAxis, CustomLegend, useColorPalette } from '../components';
 
 import MicrosoftIcon from '@mui/icons-material/GridOn'; // Excel style
 
@@ -141,9 +141,9 @@ const YearlySummary = ({ movements }) => {
             <Paper sx={{ p: 4, borderRadius: 4, height: 500, elevation: 4 }}>
                 <Typography variant="h6" fontWeight={800} mb={3} align="right">{plotTitle}</Typography>
                 <ResponsiveContainer >
-                    <BarChart data={yearlyData} margin={{ top: 10, right: 10, left: 10, bottom: 40 }}>
+                    <BarChart data={yearlyData} margin={{ top: 10, right: 20, left: 20, bottom: 40 }}>
                         <CartesianGrid strokeDasharray="3 3" vertical={false} />
-                        <MoneyXAxis/>
+                        <MoneyXAxis dataKey="name"/>
                         <MoneyYAxis />
                         <MoneyToolTip />
                         <CustomLegend />

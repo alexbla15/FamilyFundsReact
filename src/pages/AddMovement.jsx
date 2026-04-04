@@ -5,8 +5,7 @@ import {
     Payments as PaymentsIcon, CreditCard as CreditCardIcon, Person as PersonIcon 
 } from '@mui/icons-material';
 
-import BaseFormField from '../components/BaseFormField';
-import MovementsTable from '../components/MovementsTable';
+import {BaseFormField, MovementsTable} from '../components';
 
 const INITIAL_FORM_STATE = {
     Date: new Date().toISOString().split('T')[0],

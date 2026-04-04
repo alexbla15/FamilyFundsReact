@@ -217,7 +217,7 @@ const movementsWithILS = useMemo(() => {
       case 'yearly':
         return <YearlySummary movements={movementsWithILS}/>;
       case 'summary':
-        return <SummaryPage movements={movements}/>;
+        return <SummaryPage movements={movementsWithILS} rates={rates}/>;
       default:
         return <Home income={income} outcome={outcome} net={net} categorySummaries={categorySummaries} 
         thisMonthMovements={thisMonthMovements} handleDelete={handleDelete} handleUpdate={handleUpdate}/>;

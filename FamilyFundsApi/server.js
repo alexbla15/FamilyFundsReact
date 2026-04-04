@@ -152,4 +152,56 @@ app.get('/rates', async (req, res) => {
     }
 });
 
+/* GET THE LAST RECORDED SUMMARY */
+app.get('/lastsummary', async (req, res) => {
+    try {
+        const pool = await poolPromise;
+        const result = await pool.request().query('SELECT * FROM Summary WHERE numerator = (SELECT MAX(numerator) FROM Summary)');
+        res.json(result.recordset);
+    } catch (err) {
+        console.error("Error fetching rates:", err);
+        res.status(500).json({ error: "Failed to fetch rates" });
+    }
+});
+
+/* POST TO SAVE SUMMARY */
+app.post('/lastsummary', async (req, res) => {
+    try {
+        const pool = await poolPromise;
+
+        await pool.request().query('DELETE FROM Summary WHERE numerator = 9');
+
+        const summaryData = req.body;
+
+        const lastIdResult = await pool.request().query('SELECT ISNULL(MAX(id), 0) + 1 as nextId FROM Summary');
+        let lastId = Number(lastIdResult.recordset[0].nextId);
+
+        // Get the next numerator (max + 1)
+        const maxNumeratorResult = await pool.request().query('SELECT ISNULL(MAX(numerator), 0) + 1 as nextNumerator FROM Summary');
+        const nextNumerator = maxNumeratorResult.recordset[0].nextNumerator;
+
+        console.log("Saving summary with numerator:", nextNumerator, "and starting id:", lastId);
+
+        // Insert each summary item
+        for (const item of summaryData) {
+            lastId++;
+
+            await pool.request()                
+                .input('Id', sql.Int, lastId) 
+                .input('numerator', sql.Int, nextNumerator)
+                .input('Source', sql.NVarChar, item.Source)
+                .input('ActualSummary', sql.Decimal(18, 2), item.ActualSummary)
+                .input('CalculatedSummary', sql.Decimal(18, 2), item.CalculatedSummary)
+                .input('Currency', sql.NVarChar, item.Currency)
+                .input('Date', sql.DateTime, item.Date)
+                .query('INSERT INTO Summary (Id, numerator, Source, ActualSummary, CalculatedSummary, Currency, Date) VALUES (@Id, @numerator, @Source, @ActualSummary, @CalculatedSummary, @Currency, @Date)');
+        }
+
+        res.json({ message: 'Summary saved successfully' });
+    } catch (err) {
+        console.error("Error saving summary:", err);
+        res.status(500).json({ error: "Failed to save summary" });
+    }
+});
+
 app.listen(5000, () => console.log('Server running on http://localhost:5000'));

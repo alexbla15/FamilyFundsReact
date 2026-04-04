@@ -18,6 +18,7 @@ function MonthlyCard({ title, amount, type }) {
         income: 'success',
         outcome: 'error',
         net: amount >= 0 ? 'info' : 'warning',
+        other: 'secondary',
     };
 
     const colorPath = colorMap[type];
@@ -32,7 +33,10 @@ function MonthlyCard({ title, amount, type }) {
                 boxSizing: 'border-box',
                 height: '100%',
                 transition: 'transform 0.2s',
-                '&:hover': { transform: 'scale(1.02)' }
+                '&:hover': {
+        boxShadow: 4,
+        transform: 'translateY(-4px)' 
+    }
             }}>
             <Typography variant="body2" color="text.secondary" fontWeight={600} gutterBottom>{title}</Typography>
             <Typography variant="h5" 
@@ -47,14 +51,15 @@ function MonthlyCard({ title, amount, type }) {
     );
 }
 
-function MonthlySummary({ income, outcome, net }) {
+function MonthlySummary({ income, outcome, net, totalCalculated }) {
     const summaryData = [
         { label: 'הכנסות', value: income, type: 'income' },
         { label: 'הוצאות', value: outcome, type: 'outcome' },
         { label: 'נטו', value: net, type: 'net' },
+        { label: 'סה"כ מחושב', value: totalCalculated, type: 'other' },
     ];
 
-    const hasData = income !== 0 || outcome !== 0 || net !== 0;
+    const hasData = income !== 0 || outcome !== 0 || net !== 0 || totalCalculated !== 0;
 
     return (
         <Paper elevation={3} sx={{ p: 2, borderRadius: 4, mb: 2, direction: 'rtl', height: '100%', width: '100%', boxSizing: 'border-box' }}>
@@ -63,7 +68,7 @@ function MonthlySummary({ income, outcome, net }) {
             </Typography>
             <Grid container spacing={2} justifyContent="center">
                 {summaryData.map((item, index) => (
-                    <Grid item xs={12} sm={4} key={item.label}>
+                    <Grid item xs={12} sm={6} md={3} key={item.label}>
                         <Grow in={hasData} timeout={(index + 1) * 500}>
                             <div style={{ width: '100%' }}>
                         <MonthlyCard 

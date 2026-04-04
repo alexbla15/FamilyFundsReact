@@ -30,24 +30,11 @@ const formFieldSx = {
     }
 };
 
-function BaseSlotProps({icon, params = {}}){
-    return ({
-        input: {
-            ...(params.InputProps || {}),
-            startAdornment: icon && (
-                <InputAdornment position="start" sx={{ color: 'info.main' }}>
-                    {icon}
-                </InputAdornment>
-            ),
-        },
-    });
-}
-
 function BaseFormField({ label, name, value, icon, options = [], rows = 1, handleChange, type = "text" }) {
     const isSearchable = options.length > 0;
 
     const startAdornment = icon ? (
-        <InputAdornment position="start" sx={{ color: 'info.main' }}>
+        <InputAdornment position="start" sx={{ color: 'info.light' }}>
             {icon}
         </InputAdornment>
     ) : null;

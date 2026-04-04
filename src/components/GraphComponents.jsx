@@ -1,4 +1,4 @@
-import React, { useCallback } from 'react';
+import { useCallback } from 'react';
 import { useTheme } from '@mui/material/styles';
 import { Tooltip, XAxis, YAxis, Legend } from 'recharts';
 
