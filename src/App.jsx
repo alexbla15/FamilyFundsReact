@@ -12,6 +12,7 @@ import CategoryIcon from '@mui/icons-material/Category';
 import TableChartIcon from '@mui/icons-material/TableChart';
 import CalendarMonthIcon from '@mui/icons-material/CalendarMonth';
 import SummarizeIcon from '@mui/icons-material/Summarize';
+import CurrencyExchangeIcon from '@mui/icons-material/CurrencyExchange';
 //#endregion
 
 import {TopNavBar, BurgerDrawer} from './components/TopNavBar';
@@ -21,6 +22,7 @@ import AddMovement from './pages/AddMovement';
 import YearlySummary from './pages/YearlySummary'
 import SummaryPage from './pages/SummaryPage'
 import CategorySummaryPage from './pages/CategorySummaryPage'
+import CurrenciesPage from './pages/CurrenciesPage'
 
 import { useEffect } from 'react';
 
@@ -156,6 +158,7 @@ const movementsWithILS = useMemo(() => {
     { label: 'קטגוריות', icon: <CategoryIcon />, view: 'categories' },
     { label: 'שנתי', icon: <CalendarMonthIcon />, view: 'yearly' },
     { label: 'סיכום', icon: <SummarizeIcon />, view: 'summary' },
+    { label: 'שערים', icon: <CurrencyExchangeIcon />, view: 'currencies' },
   ];
 
   const renderContent = () => {
@@ -186,6 +189,7 @@ const movementsWithILS = useMemo(() => {
                   Id: newM.Id,
                   Description: newM.Description,
                   Category: newM.Category,
+                  Subcategory: newM.Subcategory,
                   Amount: parseFloat(newM.Amount),
                   BillingSource: newM.BillingSource,
                   BillingPerson: newM.BillingPerson,
@@ -218,6 +222,8 @@ const movementsWithILS = useMemo(() => {
         return <YearlySummary movements={movementsWithILS}/>;
       case 'summary':
         return <SummaryPage movements={movementsWithILS} rates={rates}/>;
+      case 'currencies':
+        return <CurrenciesPage />;
       default:
         return <Home income={income} outcome={outcome} net={net} categorySummaries={categorySummaries} 
         thisMonthMovements={thisMonthMovements} handleDelete={handleDelete} handleUpdate={handleUpdate}/>;

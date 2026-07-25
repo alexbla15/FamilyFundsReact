@@ -11,6 +11,7 @@ const INITIAL_FORM_STATE = {
     Date: new Date().toISOString().split('T')[0],
     Description: '',
     Category: '',
+    Subcategory: '',
     Amount: '',
     Currency: '₪',
     BillingSource: '',
@@ -29,12 +30,24 @@ function AddMovement({ movements, onAdd, handleDelete, handleUpdate }) {
         return {
             descriptions: getUniques('Description'),
             categories: getUniques('Category'),
+            subcategories: getUniques('Subcategory'),
             sources: getUniques('BillingSource'),
             persons: getUniques('BillingPerson'),
             currencies: getUniques('Currency'),
             comments: getUniques('Comments'),
         };
     }, [movements]);
+
+    // Filter subcategories by selected category
+    const filteredSubcategories = useMemo(() => {
+        if (!formData.Category) return options.subcategories;
+        return [...new Set(
+            movements
+                .filter(m => m.Category === formData.Category)
+                .map(m => m.Subcategory)
+                .filter(Boolean)
+        )];
+    }, [formData.Category, movements, options]);
 
     useEffect(() => {
     if (formData.Description) {
@@ -61,11 +74,12 @@ function AddMovement({ movements, onAdd, handleDelete, handleUpdate }) {
                 newFormData = {
                     ...newFormData,
                     Category: last.Category || formData.Category,
+                    Subcategory: last.Subcategory,
                     BillingSource: last.BillingSource || formData.BillingSource,
                     BillingPerson: last.BillingPerson || formData.BillingPerson,
                     Currency: last.Currency || formData.Currency,
                     Amount: last.Amount || formData.Amount,
-                    Comments: last.Comments || formData.Comments
+                    Comments: last.Comments
                 };
             }
         }
@@ -102,6 +116,7 @@ function AddMovement({ movements, onAdd, handleDelete, handleUpdate }) {
                         <Grid item xs={12} sm={6} md={3}><BaseFormField type="date" label="תאריך" name="Date" value={formData.Date} handleChange={handleChange} /></Grid>
                         <Grid item xs={12} sm={6} md={3}><BaseFormField icon={<DescriptionIcon />} label="תיאור" name="Description" value={formData.Description} handleChange={handleChange} options={options.descriptions} /></Grid>
                         <Grid item xs={12} sm={6} md={3}><BaseFormField icon={<CategoryIcon />} label="קטגוריה" name="Category" value={formData.Category} handleChange={handleChange} options={options.categories} /></Grid>
+                        <Grid item xs={12} sm={6} md={3}><BaseFormField icon={<CategoryIcon />} label="תת-קטגוריה" name="Subcategory" value={formData.Subcategory} handleChange={handleChange} options={filteredSubcategories} /></Grid>
                         <Grid item xs={12} sm={6} md={3}><BaseFormField icon={<PaymentsIcon />} label="סכום" name="Amount" value={formData.Amount} handleChange={handleChange} /></Grid>
                         
                         <Grid item xs={12} sm={6} md={3}><BaseFormField icon={<PaymentsIcon />} label="מטבע" name="Currency" value={formData.Currency} handleChange={handleChange} options={options.currencies} /></Grid>

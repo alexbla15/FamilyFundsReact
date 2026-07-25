@@ -1,15 +1,11 @@
-import React, { useMemo } from 'react';
+import React, { useMemo, useState } from 'react';
 import {
     Box, Typography, Paper, Table, TableBody, TableCell, TableContainer,
-    TableHead, TableRow, Button, Stack
+    TableHead, TableRow, Stack, FormControlLabel, Checkbox
 } from '@mui/material';
-import { blue, orange, purple, grey, amber } from '@mui/material/colors';
-import { BarChart, Bar, CartesianGrid, ResponsiveContainer } from 'recharts';
-import { MoneyToolTip, MoneyXAxis, MoneyYAxis, CustomLegend, useColorPalette } from '../components';
-
-import MicrosoftIcon from '@mui/icons-material/GridOn'; // Excel style
-
-import * as XLSX from 'xlsx';
+import { blue, orange, purple, grey, amber, red } from '@mui/material/colors';
+import { LineChart, Line, CartesianGrid, ResponsiveContainer } from 'recharts';
+import { MoneyToolTip, MoneyXAxis, MoneyYAxis, CustomLegend, useColorPalette, ExcelExportButton } from '../components';
 
 // COLOR PALLETE FOR EACH FAMILY MEMBER
 const PERSON_CONFIG = {
@@ -21,51 +17,26 @@ const PERSON_CONFIG = {
 const MONTH_NAMES = ["ינואר", "פברואר", "מרץ", "אפריל", "מאי", "יוני", "יולי", "אוגוסט", "ספטמבר", "אוקטובר", "נובמבר", "דצמבר"];
 
 const title = 'סיכום שנתי';
-const exportToExcelTitle = 'ייצוא ל-Excel';
 const monthTitle = 'חודש';
 const totalNetTitle = 'סה"כ נטו';
 const netTitle = 'נטו';
-const incomeTitle = 'הכנה';
+const incomeTitle = 'הכנסה';
 const outcomeTitle = 'הוצאה';
 const plotTitle = 'התפלגות נטו חודשי לפי בן משפחה';
 
 const tableHeaderBg = '#263238';
-
-const exportButtonStyle = {
-    borderRadius: 2, fontWeight: 700, px: 1, boxShadow: 3, mx: 1,
-    '& .MuiButton-startIcon': {
-        px: 1,
-        margin: 0
-    }
-};
 
 const headerCellStyle = { color: 'white', fontWeight: 900, fontSize: '1rem', textAlign: 'center', borderLeft: '1px solid rgba(255,255,255,0.1)' };
 const subHeaderCellStyle = { fontWeight: 900, fontSize: '0.7rem' };
 const incomeColor = 'success.light';
 const outcomeColor = 'error.light';
 
-function ExcelExportButton({ data, title }) {
-    const exportToExcel = () => {
-        const ws = XLSX.utils.json_to_sheet(data);
-        const wb = XLSX.utils.book_new();
-        XLSX.utils.book_append_sheet(wb, ws, "Yearly");
-        XLSX.writeFile(wb, `${title}.xlsx`);
-    };
-
-    return (
-        <Button
-            variant="contained"
-            color="success"
-            startIcon={<MicrosoftIcon />}
-            onClick={exportToExcel}
-            sx={exportButtonStyle}
-        >
-            {exportToExcelTitle}
-        </Button>);
-}
-
 const YearlySummary = ({ movements }) => {
     const PERSONS = Object.keys(PERSON_CONFIG);
+    const [visiblePlots, setVisiblePlots] = useState({
+        ...Object.fromEntries(PERSONS.map(p => [p, true])),
+        total: true
+    });
 
     const year = new Date().getFullYear();
 
@@ -96,6 +67,13 @@ const YearlySummary = ({ movements }) => {
     }, [movements, PERSONS]);
 
     const getColor = useColorPalette();
+
+    const handleTogglePlot = (plotName) => {
+        setVisiblePlots(prev => ({
+            ...prev,
+            [plotName]: !prev[plotName]
+        }));
+    };
 
     return (
         <Box sx={{ direction: 'rtl', width: '100%' }}>
@@ -138,30 +116,83 @@ const YearlySummary = ({ movements }) => {
             </TableContainer>
 
             {/* Full Width Graphs */}
-            <Paper sx={{ p: 4, borderRadius: 4, height: 500, elevation: 4 }}>
-                <Typography variant="h6" fontWeight={800} mb={3} align="right">{plotTitle}</Typography>
-                <ResponsiveContainer >
-                    <BarChart data={yearlyData} margin={{ top: 10, right: 20, left: 20, bottom: 40 }}>
-                        <CartesianGrid strokeDasharray="3 3" vertical={false} />
-                        <MoneyXAxis dataKey="name"/>
-                        <MoneyYAxis />
-                        <MoneyToolTip />
-                        <CustomLegend />
-                        {PERSONS.map(p => {
-                            const index = PERSONS.indexOf(p);
-
-                            return (
-                            <Bar
+            <Paper sx={{ p: 4, borderRadius: 4, elevation: 4 }}>
+                <Stack direction="row" justifyContent="space-between" alignItems="flex-start" mb={3}>
+                    <Typography variant="h6" fontWeight={800} align="right">{plotTitle}</Typography>
+                    <Stack direction="row" spacing={2} sx={{ flexWrap: 'wrap', gap: 1 }}>
+                        {PERSONS.map(p => (
+                            <FormControlLabel
                                 key={p}
-                                dataKey={`${p}_net`}
-                                name={p}
-                                fill={getColor(index)}
-                                radius={[4, 4, 0, 0]}
+                                control={
+                                    <Checkbox
+                                        checked={visiblePlots[p]}
+                                        onChange={() => handleTogglePlot(p)}
+                                        sx={{
+                                            color: getColor(PERSONS.indexOf(p)),
+                                            '&.Mui-checked': {
+                                                color: getColor(PERSONS.indexOf(p))
+                                            }
+                                        }}
+                                    />
+                                }
+                                label={p}
                             />
-                        );
-                    })}
-                    </BarChart>
-                </ResponsiveContainer>
+                        ))}
+                        <FormControlLabel
+                            control={
+                                <Checkbox
+                                    checked={visiblePlots.total}
+                                    onChange={() => handleTogglePlot('total')}
+                                    sx={{
+                                        color: red[500],
+                                        '&.Mui-checked': {
+                                            color: red[500]
+                                        }
+                                    }}
+                                />
+                            }
+                            label="סה״כ"
+                        />
+                    </Stack>
+                </Stack>
+                <Box sx={{ height: 400 }}>
+                    <ResponsiveContainer >
+                        <LineChart data={yearlyData} margin={{ top: 10, right: 20, left: 20, bottom: 40 }}>
+                            <CartesianGrid strokeDasharray="3 3" vertical={false} />
+                            <MoneyXAxis dataKey="name"/>
+                            <MoneyYAxis />
+                            <MoneyToolTip />
+                            {PERSONS.map(p => {
+                                if (!visiblePlots[p]) return null;
+                                const index = PERSONS.indexOf(p);
+
+                                return (
+                                <Line
+                                    key={p}
+                                    type="monotone"
+                                    dataKey={`${p}_net`}
+                                    name={p}
+                                    stroke={getColor(index)}
+                                    strokeWidth={2}
+                                    dot={{ r: 4 }}
+                                    activeDot={{ r: 6 }}
+                                />
+                            );
+                        })}
+                        {visiblePlots.total && (
+                            <Line
+                                type="monotone"
+                                dataKey="total_net"
+                                name="סה״כ"
+                                stroke={red[500]}
+                                strokeWidth={3}
+                                dot={{ r: 5 }}
+                                activeDot={{ r: 7 }}
+                            />
+                        )}
+                        </LineChart>
+                    </ResponsiveContainer>
+                </Box>
             </Paper>
         </Box>
     );

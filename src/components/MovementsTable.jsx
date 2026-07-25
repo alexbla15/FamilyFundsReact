@@ -3,7 +3,7 @@ import {
     Autocomplete, TextField,
     Paper, InputBase, TablePagination, Table,
     TableBody, TableCell, TableContainer, TableHead, TableRow,
-    TableSortLabel, IconButton, alpha, Box
+    TableSortLabel, IconButton, alpha, Box, Stack
 } from '@mui/material';
 import {
     Edit as EditIcon,
@@ -12,16 +12,19 @@ import {
     Close as CloseIcon
 } from '@mui/icons-material';
 
+import ExcelExportButton from './ExcelExportButton';
+
 // --- CONFIGURATION AND DESIGN ---
 const COLUMN_CONFIG = {
     Date: { label: 'תאריך', width: '12%' },
     Description: { label: 'תיאור', width: '15%' },
     Category: { label: 'קטגוריה', width: '12%' },
+    Subcategory: { label: 'תת-קטגוריה', width: '12%' },
     Amount: { label: 'סכום', isNumeric: true, width: '12%' },
     BillingSource: { label: 'אמצעי', width: '12%' },
     BillingPerson: { label: 'מי?', width: '10%' },
-    Currency: { label: 'מטבע', width: '8%' },
-    Comments: { label: 'הערות', width: '15%' },
+    Currency: { label: 'מטבע', width: '5%' },
+    Comments: { label: 'הערות', width: '18%' },
 };
 
 const COLUMNS = Object.keys(COLUMN_CONFIG);
@@ -32,26 +35,53 @@ function MovementsTable({ selectedMovements = [], handleDelete, handleUpdate }) 
     const [filters, setFilters] = useState(Object.fromEntries(COLUMNS.map(c => [c, ''])));
     const [page, setPage] = useState(0);
     const [rowsPerPage, setRowsPerPage] = useState(10);
-    const [editRowId, setEditRowId] = useState(null);
-    const [editFormData, setEditFormData] = useState({});
+    const [editRowIds, setEditRowIds] = useState(new Set());
+    const [editFormDataMap, setEditFormDataMap] = useState({});
 
     const handleEditStart = (row) => {
-        setEditRowId(row.Id);
-        setEditFormData({ ...row });
+        setEditRowIds(prev => {
+            const newSet = new Set(prev);
+            if (newSet.has(row.Id)) {
+                newSet.delete(row.Id);
+                setEditFormDataMap(prev => {
+                    const newMap = { ...prev };
+                    delete newMap[row.Id];
+                    return newMap;
+                });
+            } else {
+                newSet.add(row.Id);
+                setEditFormDataMap(prev => ({ ...prev, [row.Id]: { ...row } }));
+            }
+            return newSet;
+        });
     };
 
-    const handleEditCancel = () => {
-        setEditRowId(null);
-        setEditFormData({});
+    const handleEditCancel = (rowId) => {
+        setEditRowIds(prev => {
+            const newSet = new Set(prev);
+            newSet.delete(rowId);
+            return newSet;
+        });
+        setEditFormDataMap(prev => {
+            const newMap = { ...prev };
+            delete newMap[rowId];
+            return newMap;
+        });
     };
 
     const handleEditSave = async () => {
-        await handleUpdate(editFormData);
-        setEditRowId(null);
+        for (const rowId of editRowIds) {
+            await handleUpdate(editFormDataMap[rowId]);
+        }
+        setEditRowIds(new Set());
+        setEditFormDataMap({});
     };
 
-    const handleFieldChange = (col, value) => {
-        setEditFormData(prev => ({ ...prev, [col]: value }));
+    const handleFieldChange = (rowId, col, value) => {
+        setEditFormDataMap(prev => ({
+            ...prev,
+            [rowId]: { ...prev[rowId], [col]: value }
+        }));
     };
 
     const processedData = useMemo(() => {
@@ -67,8 +97,24 @@ function MovementsTable({ selectedMovements = [], handleDelete, handleUpdate }) 
 
     const paginatedData = processedData.slice(page * rowsPerPage, page * rowsPerPage + rowsPerPage);
 
+    const getOptionsForColumn = (rowId, col) => {
+        // For Subcategory, only show options used within the current Category
+        if (col === 'Subcategory' && editFormDataMap[rowId]?.Category) {
+            return [...new Set(
+                selectedMovements
+                    .filter(m => m.Category === editFormDataMap[rowId].Category)
+                    .map(m => m[col])
+            )].filter(Boolean);
+        }
+        // For other columns, show all available options
+        return [...new Set(selectedMovements.map(m => m[col]))].filter(Boolean);
+    };
+
     return (
         <Paper elevation={3} sx={{ p: 2, borderRadius: 3, direction: 'rtl', width: '100%', boxSizing: 'border-box' }}>
+            <Stack direction="row" justifyContent="flex-end" mb={1}>
+                <ExcelExportButton data={processedData} title="Movements" />
+            </Stack>
             <TableContainer sx={{ maxHeight: 500, height: 480, }}>
                 <Table stickyHeader size="small" sx={{ tableLayout: 'fixed', width: '100%' }}>
                     <TableHead>
@@ -89,14 +135,14 @@ function MovementsTable({ selectedMovements = [], handleDelete, handleUpdate }) 
                                     />
                                 </TableCell>
                             ))}
-                            <TableCell align="center" sx={{ fontWeight: 700, width: '4%', bgcolor: 'white' }}>{editRowId ? 'שמור' : 'ערוך'}</TableCell>
-                            <TableCell align="center" sx={{ fontWeight: 700, width: '4%', bgcolor: 'white' }}>{editRowId ? 'בטל' : 'מחק'}</TableCell>
+                            <TableCell align="center" sx={{ fontWeight: 700, width: '4%', bgcolor: 'white' }}>{editRowIds.size > 0 ? 'שמור הכל' : 'ערוך'}</TableCell>
+                            <TableCell align="center" sx={{ fontWeight: 700, width: '4%', bgcolor: 'white' }}>{editRowIds.size > 0 ? 'בטל הכל' : 'מחק'}</TableCell>
                         </TableRow>
                     </TableHead>
                     <TableBody>
                         {paginatedData.map((row, index) => {
 
-                            const isEditing = editRowId === row.Id;
+                            const isEditing = editRowIds.has(row.Id);
 
                             return (
                                 <TableRow
@@ -110,14 +156,14 @@ function MovementsTable({ selectedMovements = [], handleDelete, handleUpdate }) 
                                         return (
                                             <TableCell key={col} align="center" sx={{ p: 0.5 }}>
                                                 {isEditing ? (
-                                                    ['Category', 'BillingSource', 'BillingPerson', 'Currency', 'Comments'].includes(col) ? (
+                                                    ['Description', 'Category', 'Subcategory', 'BillingSource', 'BillingPerson', 'Currency', 'Comments'].includes(col) ? (
                                                         <Autocomplete
                                                             freeSolo
                                                             size="small"
-                                                            options={[...new Set(selectedMovements.map(m => m[col]))].filter(Boolean)}
-                                                            value={editFormData[col] || ''}
-                                                            onChange={(event, newValue) => handleFieldChange(col, newValue)}
-                                                            onInputChange={(event, newValue) => handleFieldChange(col, newValue)}
+                                                            options={getOptionsForColumn(row.Id, col)}
+                                                            value={editFormDataMap[row.Id]?.[col] || ''}
+                                                            onChange={(event, newValue) => handleFieldChange(row.Id, col, newValue)}
+                                                            onInputChange={(event, newValue) => handleFieldChange(row.Id, col, newValue)}
                                                             renderInput={(params) => (
                                                                 <TextField
                                                                     {...params}
@@ -150,11 +196,11 @@ function MovementsTable({ selectedMovements = [], handleDelete, handleUpdate }) 
                                                         />
                                                     ) : (
                                                         <InputBase
-                                                            value={col === 'Date' && editFormData[col]
-                                                                ? new Date(editFormData[col]).toISOString().split('T')[0]
-                                                                : editFormData[col] || ''
+                                                            value={col === 'Date' && editFormDataMap[row.Id]?.[col]
+                                                                ? new Date(editFormDataMap[row.Id][col]).toISOString().split('T')[0]
+                                                                : editFormDataMap[row.Id]?.[col] || ''
                                                             }
-                                                            onChange={(e) => handleFieldChange(col, e.target.value)}
+                                                            onChange={(e) => handleFieldChange(row.Id, col, e.target.value)}
                                                             type={col === 'Date' ? 'date' : (isAmount ? 'number' : 'text')}
                                                             sx={{
                                                                 fontSize: 13, bgcolor: 'white', border: '1px solid',
@@ -195,7 +241,7 @@ function MovementsTable({ selectedMovements = [], handleDelete, handleUpdate }) 
                                     </TableCell>
                                     <TableCell align="center" sx={{ p: 0 }}>
                                         {isEditing ? (
-                                            <IconButton size="small" color="default" onClick={handleEditCancel}><CloseIcon fontSize="small" /></IconButton>
+                                            <IconButton size="small" color="default" onClick={() => handleEditCancel(row.Id)}><CloseIcon fontSize="small" /></IconButton>
                                         ) : (
                                             <IconButton size="small" color="error" onClick={() => handleDelete(row.Id)}><DeleteIcon fontSize="small" /></IconButton>
                                         )}

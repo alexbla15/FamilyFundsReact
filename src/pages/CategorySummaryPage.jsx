@@ -47,14 +47,14 @@ const CategorySummaryPage = ({ movements = [] }) => {
         const groups = {};
         let total = 0;
         filtered.forEach(m => {
-            const desc = m.Description || m.description || 'ללא תיאור';
+            const subcat = m.Subcategory || m.subcategory || 'כללי';
             const amount = Number(m.AmountILS || m.AmountILS || 0);
-            groups[desc] = (groups[desc] || 0) + amount;
+            groups[subcat] = (groups[subcat] || 0) + amount;
             total += amount;
         });
 
         const data = Object.entries(groups)
-            .map(([desc, total]) => ({ desc, total }))
+            .map(([subcat, total]) => ({ subcat, total }))
             .sort((a, b) => Math.abs(b.total) - Math.abs(a.total));
 
         return { tableData: data, categoryTotal: total };
@@ -99,7 +99,7 @@ const CategorySummaryPage = ({ movements = [] }) => {
                         <Paper sx={{ p: 0, borderRadius: 3, overflow: 'hidden' }}>
                             <Box sx={{ p: 2, bgcolor: 'primary.main', color: 'white' }}>
                                 <Typography fontWeight={700} variant="h6">
-                                    פירוט לפי תיאור: {selectedCategory} ({selectedYear})
+                                    פירוט לפי תת-קטגוריה: {selectedCategory} ({selectedYear})
                                 </Typography>
                             </Box>
                             
@@ -108,7 +108,7 @@ const CategorySummaryPage = ({ movements = [] }) => {
                                     <Table size="small" stickyHeader>
                                         <TableHead>
                                             <TableRow>
-                                                <TableCell align="right" sx={{ fontWeight: 800, bgcolor: 'grey.50' }}>תיאור</TableCell>
+                                                <TableCell align="right" sx={{ fontWeight: 800, bgcolor: 'grey.50' }}>תת-קטגוריה</TableCell>
                                                 <TableCell align="center" sx={{ fontWeight: 800, bgcolor: 'grey.50' }}>סה"כ</TableCell>
                                             </TableRow>
                                         </TableHead>
@@ -125,8 +125,8 @@ const CategorySummaryPage = ({ movements = [] }) => {
                                             </TableRow>
 
                                             {tableData.map((row) => (
-                                                <TableRow key={row.desc} hover>
-                                                    <TableCell align="right">{row.desc}</TableCell>
+                                                <TableRow key={row.subcat} hover>
+                                                    <TableCell align="right">{row.subcat}</TableCell>
                                                     <TableCell align="center" sx={{ 
                                                         fontWeight: 700, 
                                                         color: row.total >= 0 ? 'success.main' : 'error.main',
